@@ -191,6 +191,11 @@ TEXT = {
     "v_NEGOTIATE": ("NEGOTIATE", "Нөхцөл тохиролцох"),
     "v_ACCEPT": ("ACCEPT", "Худалдан авах"),
     "v_BUY": ("BUY", "Худалдан авах"),
+    "v_why_half": ("Return too low: {x} a year, below half your goal ({h})",
+                   "Өгөөж хангалтгүй: жилийн өгөөж {x}, таны зорилтын хагас {h}"),
+    "v_why_loss": ("Loses money: net profit {x}", "Алдагдалтай: цэвэр ашиг {x}"),
+    "v_why_margin": ("Profit is {x} of the sale price, below the 10% minimum",
+                     "Ашиг хангалтгүй: зарах үнийн {x}, доод хэмжээ 10%"),
     "v_why_dscr": ("Lender won't fund: rent ÷ PITIA {d}x is below {m}x",
                    "Банк зээл олгохгүй: түрээс / сарын төлбөрийн харьцаа {d}x, доод шаардлага {m}x"),
     "t_return": ("Yearly return", "Жилийн өгөөж"),
@@ -625,10 +630,12 @@ TEXT = {
     "cf_total": ("Total cost", "Нийт зардал"),
     "cf_sale": ("Sale price", "Зарах үнэ"),
     "cf_cash_in": ("Cash you put in", "Оруулсан бэлэн мөнгө"),
-    "cf_cap_flip": ("A flip is one buy and one sale, so this is a cost list rather than a yearly "
-                    "table. Net profit = sale price minus total cost.",
-                    "Засаад зарах нь нэг удаа авч, нэг удаа зарах тул жилийн хүснэгт биш, зардлын "
-                    "жагсаалт байна. Цэвэр ашиг = зарах үнэ - нийт зардал."),
+    "cf_cap_flip": ("A flip is one buy and one sale, so this lists the money in the order it "
+                    "moves rather than year by year. Selling costs and the loan payoff are paid "
+                    "out of the sale money at closing.",
+                    "Засаад зарах нь нэг удаа авч, нэг удаа зарах тул жилээр биш, мөнгө шилжих "
+                    "дарааллаар жагсаасан. Борлуулалтын зардал болон зээлийн үлдэгдлийг хэлцэл "
+                    "хаах үед борлуулалтын мөнгөнөөс төлнө."),
     "cf_year": ("Year {n}", "{n} {o} жил"),
     "cf_year_short": ("Y{n}", "{n} {o} жил"),
     "cf_gross_rent": ("Rent charged", "Түрээсийн орлого"),

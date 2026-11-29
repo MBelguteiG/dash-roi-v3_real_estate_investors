@@ -342,6 +342,12 @@ lender_d = {"Rental": "min_dscr", "BRRR": "dscr"}.get(model)
 v_reason = None
 if verdict == "HARD REJECT" and lender_d and result[lender_d] < dscr_min:
     v_reason = T("v_why_dscr", d=ratio(result[lender_d]), m=f"{dscr_min:.2f}")
+elif verdict == "REJECT" and lender_d:          # Rental / BRRR: return below half the goal
+    v_reason = T("v_why_half", x=f"{result['irr']:.2%}", h=f"{target / 200:.2%}")
+elif model == "Flip" and verdict == "HARD REJECT":
+    v_reason = T("v_why_loss", x=money(result["net_profit"]))
+elif model == "Flip" and verdict == "REJECT":
+    v_reason = T("v_why_margin", x=f"{result['profit_margin']:.2%}")
 verdict_tile(t[0], verdict, T("verdict"), T("v_" + verdict, default=verdict), v_reason)
 
 if model == "Rental":
@@ -763,22 +769,8 @@ with sens:
 
 with cf:
     if model == "Flip":
-        items = [
-            (T("cf_price"), price),
-            (T("cf_repairs"), rehab),
-            (T("cf_hm_interest"), result["hm_interest"]),
-            (T("cf_hm_fee"), result["hm_points"]),
-            (T("cf_closing"), result["closing_costs"]),
-            (T("cf_holding", n=hold), result["total_holding"]),
-            (T("cf_selling"), result["selling_cost"]),
-            (T("cf_total"), result["total_project_cost"]),
-            (T("cf_sale"), arv),
-            (T("t_net_profit"), result["net_profit"]),
-            (T("cf_cash_in"), result["cash_invested"]),
-        ]
-        table = pd.DataFrame({T("cf_amount"): [v for _, v in items]},
-                             index=[k for k, _ in items])
-        st.dataframe(table.style.format(money), width=420, height=422)
+        # Same timeline as the breakdown, so every line adds up (Nov 29, 2026)
+        st.markdown(flip_cost_table())
         st.caption(T("cf_cap_flip"))
     elif model == "BRRR":
         rows = result["cash_flow_table"]
