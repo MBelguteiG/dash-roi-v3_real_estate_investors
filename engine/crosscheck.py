@@ -19,17 +19,20 @@ from engine.solvers import max_price_irr, max_price_dscr, max_price_all_cash_out
 
 DEALS = {
     "Rental": dict(model="Rental", v2_method=True,  # v2 method (before Nov 25 fix)
-           state="Illinois", property_type="Townhouse",
+           state="Illinois", tax_growth_override=0.03,  # tax growth before Nov 29
+           property_type="Townhouse",
                    scenario="Conservative", price=250000, down_pct=0.30,
                    annual_rate=0.078, rehab=28000, base_rent=2750,
                    exit_year=5, target_irr=0.15),
-    "BRRR": dict(model="BRRR", state="California", property_type="Townhouse",
+    "BRRR": dict(model="BRRR", state="California", tax_growth_override=0.02,  # tax growth before Nov 29
+           property_type="Townhouse",
                  scenario="Base", price=650000, rehab=25000, base_rent=4500,
                  exit_year=5, target_irr=0.13, arv=800000, hm_ltv=0.85,
                  hm_rate=0.12, refi_ltv=0.75, refi_month=6, post_refi_rate=0.09,
                  rent_during_rehab=True),   # v2 method: rent from month 1
     "Flip": dict(model="Flip", v2_method=True,  # v2 method (before Nov 25 fix)
-                 state="California", property_type="Townhouse",
+                 state="California", tax_growth_override=0.02,  # tax growth before Nov 29
+           property_type="Townhouse",
                  scenario="Base", price=650000, rehab=25000, arv=800000,
                  hm_ltv=0.85, hm_rate=0.12, hold_months=5, points_pct=0.02,
                  monthly_utilities=150.00, monthly_maint_security=150.00,
@@ -117,7 +120,8 @@ def run():
 
 # --- Solvers (Phase 3) ---------------------------------------------------
 CA_RENTAL = dict(model="Rental", v2_method=True,  # v2 method (before Nov 25 fix)
-           state="California", property_type="Townhouse",
+           state="California", tax_growth_override=0.02,  # tax growth before Nov 29
+           property_type="Townhouse",
                  scenario="Base", price=650000, down_pct=0.15, annual_rate=0.071,
                  rehab=25000, base_rent=4500, exit_year=5, target_irr=0.13)
 

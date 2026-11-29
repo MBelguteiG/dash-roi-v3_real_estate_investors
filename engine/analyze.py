@@ -189,13 +189,15 @@ def analyze_brrr(state, property_type, scenario,
                  price, rehab, base_rent, exit_year, target_irr,
                  arv, hm_ltv, hm_rate, refi_ltv, refi_month, post_refi_rate, refi_type="Cash-Out",hoa_override=None,points=0.0, point_rate_cut=0.0025,
                  dscr_min=DSCR_LENDER_MIN, tax_override=None, insurance_override=None,
-                 rent_during_rehab=False, refi_closing=None):
+                 rent_during_rehab=False, refi_closing=None, tax_growth_override=None):
     """
     Run the full BRRR analysis for one deal. Uses only the BRRR engine
     (brrr.py) - never retrofits Rental. Monthly stream + annualized IRR
     mirrors v2 Property_inputs B38.
     """
     a = get_assumptions(state, property_type, "BRRR", scenario)
+    if tax_growth_override is not None:
+        a = {**a, "Tax Growth": tax_growth_override}
     vacancy_rate = a["VacancyRate% Annual"]
     maint_rate = a["Maintenance% Annual"]
     mgmt_rate = a["Management Fee"]
@@ -460,6 +462,14 @@ def analyze_deal(model, **inputs):
     if model not in ("Rental", "BRRR", "Flip"):
         raise ValueError(f"Unknown model: {model}")
     overrides = inputs.pop("overrides", None)
+    # Pin property-tax growth (used to keep results checked before the Nov 29,
+    # 2026 change, when tax growth became the state-law formula).
+    tg = inputs.pop("tax_growth_override", None)
+    if tg is not None:
+        if model == "BRRR":
+            inputs["tax_growth_override"] = tg
+        elif model == "Rental":
+            overrides = {**(overrides or {}), "Tax Growth": tg}
     hoa_override = inputs.pop("hoa_override", None)
     if hoa_override is not None and hoa_override < 0:
         raise ValueError("HOA override cannot be negative")

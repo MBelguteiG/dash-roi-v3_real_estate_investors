@@ -7,7 +7,8 @@ Year 1: -2,173 / 69,000 = -3.15%."""
 import pytest
 from engine.analyze import analyze_deal
 
-DEAL = dict(model="Rental", state="Illinois", property_type="Condo", scenario="Base",
+DEAL = dict(model="Rental", state="Illinois", tax_growth_override=0.03,  # tax growth before Nov 29
+           property_type="Condo", scenario="Base",
             price=240000, down_pct=0.25, annual_rate=0.078, rehab=0, base_rent=2400,
             exit_year=7, target_irr=0.15)
 
@@ -21,7 +22,8 @@ def test_irr_by_hand():
 def test_users_townhouse_deal():
     # IL townhouse, Conservative, $280,000, 20% down, 7.9% with 3 points, 4 years.
     # Hand: sale 280,000 x 1.02^4 = 303,081 x 0.92 - balance 214,129.10 = 64,705.43
-    r = analyze_deal(model="Rental", state="Illinois", property_type="Townhouse",
+    r = analyze_deal(model="Rental", state="Illinois", tax_growth_override=0.03,  # tax growth before Nov 29
+           property_type="Townhouse",
                      scenario="Conservative", price=280000, down_pct=0.20,
                      annual_rate=0.079, rehab=0, base_rent=2500, exit_year=4,
                      target_irr=0.10, points=3)
