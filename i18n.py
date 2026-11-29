@@ -252,6 +252,55 @@ TEXT = {
                 "борлуулалтын мөнгөнөөс төлдөг тул оруулсан бэлэн мөнгөнд ороогүй. "
                 "Оруулсан мөнгөний өгөөж: цэвэр ашиг ÷ оруулсан бэлэн мөнгө = {r}. Жилийн "
                 "өгөөж: үүнийг × (12 ÷ {m} сар) = {y}."),
+    # --- Fannie Mae / Freddie Mac view (Nov 29, 2026) ---
+    "ag_head": ("Fannie Mae / Freddie Mac view", "Fannie Mae / Freddie Mac-ийн тооцоо"),
+    "ag_intro": ("Agency loans on 1–4 unit investment properties don't use DSCR. They count "
+                 "75% of the rent, take away the full PITIA, and then check your own income "
+                 "and debts.",
+                 "1–4 айлын хөрөнгө оруулалтын байрны агентлагийн зээлд түрээс / сарын "
+                 "төлбөрийн харьцааг ашигладаггүй. Түрээсийн 75%-иас сарын төлбөрийг бүтнээр "
+                 "хасаад, таны өөрийн орлого, өрийг шалгадаг."),
+    "ag_rent": ("Rent / mo", "Сарын түрээс"),
+    "ag_75": ("Counted rent (75%)", "Тооцох түрээс (75%)"),
+    "ag_pitia": ("Monthly payment (PITIA)", "Сарын төлбөр (үндсэн зээл, хүү, татвар, даатгал, СӨХ)"),
+    "ag_net": ("Net rental income / mo", "Түрээсийн цэвэр орлого / сар"),
+    "ag_gain": ("{x} a month is added to your income.", "Сард {x} таны орлогод нэмэгдэнэ."),
+    "ag_loss": ("{x} a month is counted as a debt in your debt-to-income ratio.",
+                "Сард {x} таны өр, орлогын харьцаанд өр болж тооцогдоно."),
+    "ag_p_purchase": ("purchase", "худалдан авалт"),
+    "ag_p_rate_term": ("rate/term refinance", "зөвхөн нөхцөл солих дахин санхүүжилт"),
+    "ag_p_cash_out": ("cash-out refinance", "бэлэн мөнгө гаргах дахин санхүүжилт"),
+    "ag_ltv": ("Loan is {x} of the value. Agency limit for a {u}-unit investment {p}: {c}. ",
+               "Зээл үнэ цэнийн {x}. Агентлагийн дээд хязгаар ({u} айлын хөрөнгө "
+               "оруулалтын байр, {p}): {c}. "),
+    "ag_ltv_ok": ("Within the limit.", "Хязгаараас хэтрээгүй."),
+    "ag_ltv_bad": ("Over the limit.", "Хязгаараас хэтэрсэн."),
+    "ag_income": ("Your monthly income", "Таны сарын орлого"),
+    "ag_debts": ("Your other monthly debts", "Бусад сарын өр төлбөр"),
+    "h_ag_income": ("Optional. Gross monthly income (before taxes) of everyone on the loan.",
+                    "Заавал биш. Зээлд хамрагдах бүх хүний татвар суутгахаас өмнөх сарын "
+                    "нийт орлого."),
+    "h_ag_debts": ("Optional. Minimum monthly payments: your own home's payment or rent, car "
+                   "loans, student loans, credit cards. Don't include this property.",
+                   "Заавал биш. Сарын доод төлбөрүүд: өөрийн орон сууцны төлбөр эсвэл түрээс, "
+                   "автомашины зээл, оюутны зээл, зээлийн карт. Энэ байрыг бүү оруулаарай."),
+    "ag_dti_need": ("Type your monthly income to see your debt-to-income ratio.",
+                    "Өр, орлогын харьцааг харахын тулд сарын орлогоо оруулна уу."),
+    "ag_dti_OK36": ("Debt-to-income {x}: within Fannie Mae's 36% limit.",
+                    "Өр, орлогын харьцаа {x}: Fannie Mae-ийн 36%-ийн хязгаарт багтаж байна."),
+    "ag_dti_OK45": ("Debt-to-income {x}: over 36%. Fannie Mae allows up to 45% with the "
+                    "credit score and reserves in its Eligibility Matrix, or up to 50% through "
+                    "Desktop Underwriter.",
+                    "Өр, орлогын харьцаа {x}: 36%-иас их. Fannie Mae зээлжих оноо, нөөц "
+                    "хөрөнгийн шаардлагыг хангавал 45% хүртэл, Desktop Underwriter-ээр 50% "
+                    "хүртэл зөвшөөрдөг."),
+    "ag_dti_OK50": ("Debt-to-income {x}: over 45%. Only possible through Desktop Underwriter "
+                    "(limit 50%).",
+                    "Өр, орлогын харьцаа {x}: 45%-иас их. Зөвхөн Desktop Underwriter-ээр "
+                    "(хязгаар 50%) боломжтой."),
+    "ag_dti_OVER": ("Debt-to-income {x}: over Fannie Mae's 50% maximum. Not eligible.",
+                    "Өр, орлогын харьцаа {x}: Fannie Mae-ийн 50%-ийн дээд хязгаараас их. "
+                    "Шаардлага хангахгүй."),
     "bk_note": ("What you pay while repairing comes from your pocket too. It isn't in "
                 "\"money still in the property\", but it is counted in the yearly return "
                 "and the cash flow table. Your equity is not cash you pay: it comes back "

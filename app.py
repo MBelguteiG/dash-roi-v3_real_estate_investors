@@ -3,6 +3,7 @@ import streamlit as st
 from engine.analyze import analyze_deal
 from engine.solvers import max_price_irr, max_price_dscr, max_price_all_cash_out
 from engine.verdict import approval_likelihood
+from engine import agency
 import plotly.graph_objects as go
 import pandas as pd
 from engine.sensitivity import two_way_irr, tornado_irr, brrr_tornado_irr
@@ -706,6 +707,45 @@ with lend:
         st.warning(f"{shown}: {note}")
     else:
         st.error(f"{shown}: {note}")
+
+    # --- Fannie Mae / Freddie Mac view (Nov 29, 2026) ---
+    if model in ("Rental", "BRRR"):
+        st.markdown("#### " + T("ag_head"))
+        st.caption(T("ag_intro"))
+        units = 2 if property_type == "Duplex" else 1
+        purpose = ("purchase" if model == "Rental"
+                   else "cash_out" if refi_type == "Cash-Out" else "rate_term")
+        ltv_now = result["ltv"] if model == "Rental" else result["refi_ltv_effective"]
+        cap = agency.max_ltv(units, purpose)
+        net = agency.net_rental_income(rent, result["pitia"])
+        rows = [(T("ag_rent"), money(rent)),
+                (T("ag_75"), money(0.75 * rent)),
+                (T("ag_pitia"), "−\u2060" + money(result["pitia"])),
+                (f"**{T('ag_net')}**", f"**{money(net)}**" if net >= 0
+                 else f"**−\u2060{money(-net)}**")]
+        st.markdown(("| | |\n|---|---:|\n" + "\n".join(f"| {a} | {b} |" for a, b in rows))
+                    .replace("$", "\\$"))
+        if net >= 0:
+            st.success(T("ag_gain", x=money(net)).replace("$", "\\$"))
+        else:
+            st.warning(T("ag_loss", x=money(-net)).replace("$", "\\$"))
+        ltv_msg = T("ag_ltv", x=f"{ltv_now:.0%}", c=f"{cap:.0%}", u=units,
+                    p=T("ag_p_" + purpose))
+        (st.success if ltv_now <= cap + 1e-9 else st.error)(
+            ltv_msg + (T("ag_ltv_ok") if ltv_now <= cap + 1e-9 else T("ag_ltv_bad")))
+        g = st.columns([1, 1, 2])
+        inc = g[0].number_input(T("ag_income"), value=None, min_value=0.0, step=500.0,
+                                placeholder="$0", help=T("h_ag_income"), key=K("ag_inc"))
+        debts = g[1].number_input(T("ag_debts"), value=None, min_value=0.0, step=100.0,
+                                  placeholder="$0", help=T("h_ag_debts"), key=K("ag_debts"))
+        if inc:
+            ratio_ = agency.dti(inc, debts or 0.0, net)
+            band = agency.dti_band(ratio_)
+            msg = T("ag_dti_" + band, x=f"{ratio_:.1%}")
+            {"OK36": st.success, "OK45": st.warning, "OK50": st.warning,
+             "OVER": st.error}[band](msg)
+        else:
+            st.caption(T("ag_dti_need"))
 
 with sens:
     if model == "Flip":
