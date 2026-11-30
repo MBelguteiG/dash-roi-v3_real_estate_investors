@@ -27,6 +27,53 @@ st.markdown(
         overflow: visible !important;
         text-overflow: clip !important;
     }
+    /* Help (?) pop-ups: same font as the page, fit the screen (Nov 30, 2026) */
+    [data-testid="stTooltipContent"], [data-testid="stTooltipContent"] * {
+        font-family: 'Inter', sans-serif !important;
+        font-size: 0.85rem !important;
+        line-height: 1.45 !important;
+    }
+    [data-testid="stTooltipContent"] {
+        max-width: min(420px, 92vw) !important;
+    }
+    /* Phone layout (Nov 30, 2026): two boxes per row instead of one,
+       smaller tiles, less empty space at the top */
+    @media (max-width: 640px) {
+        .block-container, [data-testid="stMainBlockContainer"] {
+            padding: 1rem 0.75rem 2rem 0.75rem !important;
+        }
+        [data-testid="stHorizontalBlock"] {
+            flex-wrap: wrap !important;
+            gap: 0.5rem !important;
+        }
+        [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+            flex: 1 1 calc(50% - 0.25rem) !important;
+            width: calc(50% - 0.25rem) !important;
+            min-width: calc(50% - 0.25rem) !important;
+        }
+        /* Full width: the header (title, strategy, scenario, language),
+           text sections, alerts and tables */
+        [data-testid="stHorizontalBlock"]:has([data-testid="stButtonGroup"]) > [data-testid="stColumn"],
+        [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:has(h1, h3, [data-testid="stAlert"], table) {
+            flex: 1 1 100% !important;
+            width: 100% !important;
+            min-width: 100% !important;
+        }
+        [data-testid="stMetricValue"], [data-testid="stMetricValue"] * {
+            font-size: 1.35rem !important;
+        }
+        [data-testid="stMetricLabel"] p { font-size: 0.8rem !important; }
+        [data-testid="stCaptionContainer"] { font-size: 0.75rem !important; }
+        [data-testid="stWidgetLabel"] p { font-size: 0.85rem !important; }
+        [data-testid="stNumberInputField"] { font-size: 0.95rem !important; }
+        /* On a phone you type numbers, so hide the - / + buttons to make room */
+        [data-testid="stNumberInputStepDown"], [data-testid="stNumberInputStepUp"] {
+            display: none !important;
+        }
+        h1 { font-size: 1.6rem !important; }
+        h4 { font-size: 1.1rem !important; }
+        [data-testid="stPopover"] button p { font-size: 0.8rem !important; }
+    }
     </style>""",
     unsafe_allow_html=True,
 )
