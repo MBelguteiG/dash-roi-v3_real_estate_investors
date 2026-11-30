@@ -284,6 +284,11 @@ TEXT = {
                    "loans, student loans, credit cards. Don't include this property.",
                    "Заавал биш. Сарын доод төлбөрүүд: өөрийн орон сууцны төлбөр эсвэл түрээс, "
                    "автомашины зээл, оюутны зээл, зээлийн карт. Энэ байрыг бүү оруулаарай."),
+    "ag_b_gain": ("+ Net rental income (this property)", "+ Түрээсийн цэвэр орлого (энэ байр)"),
+    "ag_b_inc_total": ("Income counted", "Тооцох орлого"),
+    "ag_b_loss": ("+ Net rental loss (this property)", "+ Түрээсийн цэвэр алдагдал (энэ байр)"),
+    "ag_b_debt_total": ("Monthly debts counted", "Тооцох сарын өр"),
+    "ag_b_dti": ("Debt-to-income = {d} ÷ {i}", "Өр, орлогын харьцаа = {d} ÷ {i}"),
     "ag_dti_need": ("Type your monthly income to see your debt-to-income ratio.",
                     "Өр, орлогын харьцааг харахын тулд сарын орлогоо оруулна уу."),
     "ag_dti_OK36": ("Debt-to-income {x}: within Fannie Mae's 36% limit.",

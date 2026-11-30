@@ -742,6 +742,21 @@ with lend:
             ratio_ = agency.dti(inc, debts or 0.0, net)
             band = agency.dti_band(ratio_)
             msg = T("ag_dti_" + band, x=f"{ratio_:.1%}")
+            # Show how the DTI is worked out (Nov 30, 2026)
+            d0 = debts or 0.0
+            gain, loss = max(net, 0.0), max(-net, 0.0)
+            rows = [(T("ag_income"), money(inc))]
+            if gain:
+                rows.append((T("ag_b_gain"), "+\u2060" + money(gain)))
+            rows.append((f"**{T('ag_b_inc_total')}**", f"**{money(inc + gain)}**"))
+            rows.append((T("ag_debts"), money(d0)))
+            if loss:
+                rows.append((T("ag_b_loss"), "+\u2060" + money(loss)))
+            rows.append((f"**{T('ag_b_debt_total')}**", f"**{money(d0 + loss)}**"))
+            rows.append((f"**{T('ag_b_dti', d=money(d0 + loss), i=money(inc + gain))}**",
+                         f"**{ratio_:.1%}**"))
+            g[2].markdown(("| | |\n|---|---:|\n" + "\n".join(f"| {a} | {b} |" for a, b in rows))
+                          .replace("$", "\\$"))
             {"OK36": st.success, "OK45": st.warning, "OK50": st.warning,
              "OVER": st.error}[band](msg)
         else:
