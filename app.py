@@ -1,5 +1,6 @@
 import math
 import streamlit as st
+import streamlit.components.v1 as components
 from engine.analyze import analyze_deal
 from engine.solvers import max_price_irr, max_price_dscr, max_price_all_cash_out
 from engine.verdict import approval_likelihood
@@ -36,6 +37,11 @@ st.markdown(
     [data-testid="stTooltipContent"] {
         max-width: min(420px, 92vw) !important;
     }
+    [data-testid="stTooltipHoverTarget"] { cursor: pointer; }
+    /* the hidden helper frame for the script above takes no space */
+    iframe[height="0"] { display: block; }
+    [data-testid="stElementContainer"]:has(> iframe[height="0"]),
+    .element-container:has(iframe[height="0"]) { display: none !important; }
     /* Phone layout (Nov 30, 2026): two boxes per row instead of one,
        smaller tiles, less empty space at the top */
     @media (max-width: 640px) {
@@ -77,6 +83,42 @@ st.markdown(
     </style>""",
     unsafe_allow_html=True,
 )
+
+
+# Help (?) pop-ups on phones (Nov 30, 2026). Streamlit opens them on mouse
+# hover, which iPhone Safari doesn't send on a tap. This small script opens the
+# pop-up when a ? is tapped and closes it when you tap anywhere else.
+components.html("""<script>
+const d = window.parent.document;
+if (!d.__dashTips) {
+  d.__dashTips = true;
+  const sel = '[data-testid="stTooltipHoverTarget"]';
+  let open = null;
+  const close = () => {
+    if (open) {
+      const o = {bubbles: true, relatedTarget: d.body, pointerType: 'mouse'};
+      open.dispatchEvent(new PointerEvent('pointerout', o));
+      open.dispatchEvent(new PointerEvent('pointerleave', {...o, bubbles: false}));
+      open.dispatchEvent(new MouseEvent('mouseout', o));
+      open.dispatchEvent(new MouseEvent('mouseleave', {...o, bubbles: false}));
+      open = null;
+    }
+  };
+  d.addEventListener('touchend', (e) => {
+    const t = e.target.closest ? e.target.closest(sel) : null;
+    if (!t) { close(); return; }
+    e.preventDefault();
+    if (open === t) { close(); return; }
+    close();
+    const o = {bubbles: true, relatedTarget: null, pointerType: 'mouse'};
+    t.dispatchEvent(new PointerEvent('pointerover', o));
+    t.dispatchEvent(new PointerEvent('pointerenter', {...o, bubbles: false}));
+    t.dispatchEvent(new MouseEvent('mouseover', o));
+    t.dispatchEvent(new MouseEvent('mouseenter', {...o, bubbles: false}));
+    open = t;
+  }, {passive: false});
+}
+</script>""", height=0)
 
 
 def money(x):
