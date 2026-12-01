@@ -504,6 +504,129 @@ TEXT = {
                        "your cash back {sale} = total profit {total}.",
                        "Ашиг хаанаас бүрдэх вэ: жилийн мөнгөн урсгал {cf} + зарахаас оруулсан "
                        "мөнгөө хассаны дараах дүн {sale} = нийт ашиг {total}."),
+    # --- Closing costs tab (Dec 1, 2026) ---
+    "tab_cd": ("Closing costs", "Хэлцлийн зардал"),
+    "cd_intro": ("Estimated closing costs, line by line, in the Closing Disclosure layout. "
+                 "Loans for investment property are business-purpose loans, so lenders give a "
+                 "settlement statement instead of an official Closing Disclosure. Lender and "
+                 "title fees are estimates; ask your lender and title company for quotes.",
+                 "Хэлцлийн зардлын тооцоо, мөр бүрээр, Closing Disclosure маягтын бүтцээр. "
+                 "Хөрөнгө оруулалтын үл хөдлөх хөрөнгийн зээл нь бизнесийн зориулалттай зээл тул "
+                 "зээлдүүлэгч албан ёсны Closing Disclosure биш, тооцоо нийлсэн хуудас өгдөг. "
+                 "Зээлдүүлэгч болон өмчлөх эрхийн даатгалын компанийн хураамж нь ойролцоо дүн тул "
+                 "тэднээс үнийн санал аваарай."),
+    "cd_location": ("City", "Хот"),
+    "h_cd_location": ("Sets the city transfer tax and who pays which costs by local custom. "
+                      "Not listed? Pick 'Other' - it uses the state and county taxes only; "
+                      "your city may add its own.",
+                      "Хотын өмчлөл шилжүүлэх татвар болон аль зардлыг хэн төлөх орон нутгийн "
+                      "заншлыг тодорхойлно. Жагсаалтад байхгүй бол 'Бусад'-ыг сонгоно уу - зөвхөн "
+                      "муж улс, тойргийн татварыг тооцно; таны хот нэмэлт татвартай байж болно."),
+    "cd_loc_other": ("Other (state + county tax only)", "Бусад (зөвхөн муж улс, тойргийн татвар)"),
+    "cd_commission_in": ("Agent commission %", "Агентын шимтгэл %"),
+    "h_cd_commission": ("Total paid to both agents when you sell. National average about 5.5% "
+                        "(2026); investors often negotiate 4%-5%.",
+                        "Зарах үед хоёр агентад төлөх нийт шимтгэл. Улсын дундаж ойролцоогоор 5.5% "
+                        "(2026); хөрөнгө оруулагчид ихэвчлэн 4%-5% болгож тохиролцдог."),
+    "cd_close": ("Closing date", "Хэлцэл хаах огноо"),
+    "h_cd_close": ("Sets prepaid interest, the escrow deposit and the tax proration.",
+                   "Урьдчилан төлөх хүү, эскроу дансны анхны төлбөр, татварын хуваарилалтыг "
+                   "тодорхойлно."),
+    "cd_st_points": ("Short-term loan points %", "Богино хугацааны зээлийн шимтгэл %"),
+    "h_cd_st_points": ("Hard-money lenders usually charge 1%-3% of the loan up front.",
+                       "Богино хугацааны зээлдүүлэгчид ихэвчлэн зээлийн 1%-3%-ийг урьдчилан авдаг."),
+    "cd_purchase": ("Purchase", "Худалдан авалт"),
+    "cd_purchase_st": ("Purchase with the short-term loan",
+                       "Богино хугацааны зээлээр худалдан авах"),
+    "cd_refi": ("Refinance (month {m})", "Дахин санхүүжилт ({o} сар)"),
+    "cd_sale": ("Sale (year {n}, seller's side)", "Худалдах ({o} жил, худалдагчийн тал)"),
+    "cd_sale_flip": ("Sale (month {n}, seller's side)", "Худалдах ({n} дахь сар, худалдагчийн тал)"),
+    "cd_sec_A": ("A. Origination charges", "A. Зээл олголтын төлбөр"),
+    "cd_sec_B": ("B. Services you cannot shop for", "B. Зээлдүүлэгчийн сонгосон үйлчилгээ"),
+    "cd_sec_C": ("C. Services you can shop for", "C. Таны сонгож болох үйлчилгээ"),
+    "cd_sec_E": ("E. Taxes and government fees", "E. Татвар, улсын хураамж"),
+    "cd_sec_F": ("F. Prepaids", "F. Урьдчилан төлөх төлбөр"),
+    "cd_sec_G": ("G. Initial escrow payment", "G. Эскроу дансны анхны төлбөр"),
+    "cd_sec_H": ("H. Other", "H. Бусад"),
+    "cd_points": ("Points ({x}% of the loan)", "Зээлийн шимтгэл (зээлийн {x}%)"),
+    "cd_lender_fees": ("Lender fees (processing, underwriting)",
+                       "Зээлдүүлэгчийн хураамж (баримт бүрдүүлэлт, зээлийн шинжилгээ)"),
+    "cd_appraisal": ("Appraisal", "Үнэлгээ"),
+    "cd_credit": ("Credit report", "Зээлийн мэдээллийн лавлагаа"),
+    "cd_flood": ("Flood certificate", "Үерийн бүсийн тодорхойлолт"),
+    "cd_mers": ("MERS registration", "MERS бүртгэл"),
+    "cd_transcripts": ("Tax transcripts", "Татварын тайлангийн хуулбар"),
+    "cd_taxservice": ("Tax service", "Татварын хяналтын үйлчилгээ"),
+    "cd_title_lender": ("Title - lender's policy", "Өмчлөх эрхийн даатгал - зээлдүүлэгчийн"),
+    "cd_title_owner": ("Title - owner's policy", "Өмчлөх эрхийн даатгал - өмчлөгчийн"),
+    "cd_settlement": ("Title - settlement fee", "Хэлцэл гүйцэтгэлийн хураамж"),
+    "cd_title_other": ("Title - other fees (chain of title, CPL, endorsements, courier, wire)",
+                       "Бусад хураамж (өмчлөлийн түүх, хамгаалалтын захидал, нэмэлт нөхцөл, "
+                       "шуудан, гүйлгээ)"),
+    "cd_escrow_fee": ("Escrow fee", "Эскроу үйлчилгээний хураамж"),
+    "cd_notary": ("Notary", "Нотариат"),
+    "cd_courier": ("Courier", "Шуудан"),
+    "cd_rec_service": ("Recording service", "Бүртгүүлэх үйлчилгээ"),
+    "cd_attorney": ("Attorney", "Хуульч"),
+    "cd_rec_deed": ("Recording fee - deed", "Улсын бүртгэлийн хураамж - өмчлөл шилжүүлэх баримт"),
+    "cd_rec_mortgage": ("Recording fee - mortgage", "Улсын бүртгэлийн хураамж - барьцааны гэрээ"),
+    "cd_rec_release": ("Recording fee - mortgage release",
+                       "Улсын бүртгэлийн хураамж - барьцаанаас чөлөөлөх"),
+    "cd_sb2": ("SB2 housing fee", "SB2 орон сууцны хураамж"),
+    "cd_tt_state": ("Transfer tax - state", "Өмчлөл шилжүүлэх татвар - муж улс"),
+    "cd_tt_county": ("Transfer tax - county", "Өмчлөл шилжүүлэх татвар - тойрог (county)"),
+    "cd_tt_city": ("Transfer tax - city", "Өмчлөл шилжүүлэх татвар - хот"),
+    "cd_prepaid_ins": ("Homeowner's insurance (12 months)", "Орон сууцны даатгал (12 сар)"),
+    "cd_prepaid_int": ("Prepaid interest ({x} a day for {n} days)",
+                       "Урьдчилан төлөх хүү (өдөрт {x}, {n} өдөр)"),
+    "cd_esc_ins": ("Escrow - insurance ({n} months x {x})", "Эскроу - даатгал ({n} сар x {x})"),
+    "cd_esc_tax": ("Escrow - property tax ({n} months x {x})",
+                   "Эскроу - үл хөдлөх эд хөрөнгийн албан татвар ({n} сар x {x})"),
+    "cd_esc_adj": ("Aggregate adjustment", "Нэгдсэн тооцооны залруулга"),
+    "cd_commission": ("Agent commission ({x}%)", "Агентын шимтгэл ({x}%)"),
+    "cd_nhd": ("Natural hazard disclosure report", "Байгалийн аюулын мэдээллийн тайлан"),
+    "cd_costs": ("Closing costs (A+B+C+E+H)", "Хэлцлийн зардал (A+B+C+E+H)"),
+    "cd_sale_costs": ("Seller's closing costs", "Худалдагчийн хэлцлийн зардал"),
+    "cd_app_uses": ("The results above still use {x} for these costs (a flat % estimate). The "
+                    "next update switches the results to these line items.",
+                    "Дээрх үр дүн эдгээр зардлыг одоогоор {x} (тогтмол хувиар тооцсон) гэж "
+                    "тооцож байна. Дараагийн шинэчлэлээр үр дүнг эдгээр мөрийн дүнгээр тооцно."),
+    "cd_app_uses_sale": ("The results above still use {x} (a flat % estimate). The next update "
+                         "switches the results to these line items.",
+                         "Дээрх үр дүн одоогоор {x} (тогтмол хувиар тооцсон) гэж тооцож байна. "
+                         "Дараагийн шинэчлэлээр үр дүнг эдгээр мөрийн дүнгээр тооцно."),
+    "cd_cash_items": ("Also paid at closing, not a cost (F+G): {x}",
+                      "Хэлцэл хаах үед төлөх боловч зардал биш (F+G): {x}"),
+    "cd_cash_items_note": ("Prepaids are the first year's insurance and interest up to the 1st "
+                           "of next month; they are already in the cash flow. Escrow is your own "
+                           "money the lender holds to pay future tax and insurance bills.",
+                           "Урьдчилан төлөх төлбөр нь эхний жилийн даатгал болон дараа сарын 1-ний "
+                           "хүртэлх хүү бөгөөд мөнгөн урсгалд аль хэдийн орсон. Эскроу нь ирээдүйн "
+                           "татвар, даатгалын төлбөрт зээлдүүлэгчийн хадгалах таны өөрийн мөнгө."),
+    "cd_escrow_note": ("Escrow uses the aggregate method with a 2-month cushion (RESPA, Reg X "
+                       "12 CFR 1024.17).",
+                       "Эскроуг нэгдсэн аргаар, 2 сарын нөөцтэйгээр тооцов (RESPA, Reg X "
+                       "12 CFR 1024.17)."),
+    "cd_prorate_credit": ("Tax proration: the seller credits you {x} for {a} to {b} (Illinois "
+                          "taxes are paid a year late). A credit, not a cost.",
+                          "Татварын хуваарилалт: худалдагч танд {a}-с {b} хүртэлх {x}-г тооцож "
+                          "өгнө (Иллинойст татварыг жилийн дараа төлдөг). Энэ нь зардал биш, "
+                          "буцаан олголт."),
+    "cd_prorate_pay": ("Tax proration: you repay the seller {x} for {a} to {b} (California "
+                       "taxes are paid ahead). Not a cost: it is your share of the tax.",
+                       "Татварын хуваарилалт: та худалдагчид {a}-с {b} хүртэлх {x}-г буцааж "
+                       "төлнө (Калифорнид татварыг урьдчилан төлдөг). Энэ нь зардал биш, таны "
+                       "ногдох татвар."),
+    "cd_sources": ("Sources: transfer taxes 35 ILCS 200/31-10, 55 ILCS 5/5-1031, City of Chicago "
+                   "(7551), Cal. Rev. & Tax. Code 11911, Chicago Title city lists (2026); Cook County "
+                   "Clerk recording fees; Cal. Gov. Code 27388.1 (SB2); escrow Reg X 12 CFR 1024.17. "
+                   "Lender and title fee defaults come from two real closings: Illinois (Nov 2024) "
+                   "and California (May 2026).",
+                   "Эх сурвалж: өмчлөл шилжүүлэх татвар 35 ILCS 200/31-10, 55 ILCS 5/5-1031, Чикаго "
+                   "хот (7551), Cal. Rev. & Tax. Code 11911, Chicago Title-ийн хотын жагсаалт (2026); "
+                   "Cook County-ийн бүртгэлийн хураамж; Cal. Gov. Code 27388.1 (SB2); эскроу Reg X "
+                   "12 CFR 1024.17. Зээлдүүлэгч болон өмчлөх эрхийн даатгалын хураамжийн анхны дүн "
+                   "нь хоёр бодит хэлцлээс: Иллинойс (2024 оны 11 сар), Калифорни (2026 оны 5 сар)."),
     "k_return_aco": ("Return test: the refi gives back all the cash you put in",
                     "Өгөөж зорилтод хүрсэн эсэх: дахин санхүүжилтээр оруулсан бүх мөнгөө буцааж авна"),
     "k_return": ("Return test: {x} a year. Your goal is {goal}%.",

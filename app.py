@@ -5,6 +5,8 @@ from engine.analyze import analyze_deal
 from engine.solvers import max_price_irr, max_price_dscr, max_price_all_cash_out
 from engine.verdict import approval_likelihood
 from engine.split import profit_split
+from engine.closing import (purchase_cd, refinance_cd, sale_cd, locations_for,
+                            LOCATIONS)
 from engine import agency
 import plotly.graph_objects as go
 import pandas as pd
@@ -697,8 +699,8 @@ if model in ("Rental", "BRRR") and result.get("points_cost", 0) > 0:
 
 
 # Tabs
-inv, lend, sens, cf = st.tabs(
-    [T("tab_inv"), T("tab_lend"), T("tab_sens"), T("tab_cf")])
+inv, lend, sens, cf, cdt = st.tabs(
+    [T("tab_inv"), T("tab_lend"), T("tab_sens"), T("tab_cf"), T("tab_cd")])
 
 with inv:
     a, b = st.columns(2)
@@ -963,5 +965,117 @@ with cf:
         dscr_row = "  ·  ".join(f"{T('cf_year_short', n=r['year'], o=mn_ord(r['year']))}: {ratio(r['dscr'])}x" for r in rows)
         st.caption(T("cf_dscr_by_year", x=dscr_row))
         st.caption(T("cf_cap_rental"))
+# ---------------------------------------------------------------------------
+# Closing costs in the Closing Disclosure layout (Dec 1, 2026)
+# ---------------------------------------------------------------------------
+def cd_label(l):
+    k = l["key"]
+    if k == "cd_points":
+        return T(k, x=f"{l['pct']:g}")
+    if k == "cd_commission":
+        return T(k, x=f"{l['pct']:g}")
+    if k == "cd_prepaid_int":
+        return T(k, x=money2(l["per_day"]), n=l["days"])
+    if k in ("cd_esc_ins", "cd_esc_tax"):
+        return T(k, n=l["months"], x=money2(l["monthly"]))
+    return T(k)
+
+
+def cd_table(cd, sections):
+    rows = []
+    for sec in sections:
+        lines = cd["sections"].get(sec, [])
+        if not lines:
+            continue
+        sub = sum(l["amount"] for l in lines)
+        rows.append(f"| **{T('cd_sec_' + sec)}** | **{money2(sub)}** |")
+        rows += [f"| {cd_label(l)} | {money2(l['amount'])} |" for l in lines]
+    return ("| | |\n|---|---:|\n" + "\n".join(rows)).replace("$", "\\$")
+
+
+def show_buy_cd(cd, title, app_amount):
+    st.markdown("#### " + title)
+    st.markdown(cd_table(cd, "ABCEH"))
+    st.markdown(f"**{T('cd_costs')}: {money2(cd['closing_costs'])}**".replace("$", "\\$"))
+    st.caption(T("cd_app_uses", x=money(app_amount)).replace("$", "\\$"))
+    if cd["cash_items"]:
+        with st.expander(T("cd_cash_items", x=money2(cd["cash_items"])).replace("$", "\\$")):
+            st.markdown(cd_table(cd, "FG"))
+            st.caption(T("cd_cash_items_note"))
+            if cd.get("escrow"):
+                st.caption(T("cd_escrow_note"))
+    if cd.get("proration"):
+        key = "cd_prorate_credit" if cd["proration"] < 0 else "cd_prorate_pay"
+        st.caption(T(key, x=money2(abs(cd["proration"])),
+                     a=cd["proration_from"].strftime("%m/%d/%Y"),
+                     b=cd["proration_to"].strftime("%m/%d/%Y")).replace("$", "\\$"))
+
+
+def show_sale_cd(cd, title, app_amount):
+    st.markdown("#### " + title)
+    st.markdown(cd_table(cd, "EH"))
+    st.markdown(f"**{T('cd_sale_costs')}: {money2(cd['total'])}**".replace("$", "\\$"))
+    st.caption(T("cd_app_uses_sale", x=money(app_amount)).replace("$", "\\$"))
+
+
+with cdt:
+    st.caption(T("cd_intro"))
+    q = st.columns([2, 1, 1, 1])
+    locs = locations_for(state)
+    loc_key = f"cdloc_{state}"
+    location = q[0].selectbox(T("cd_location"), locs,
+                              index=locs.index(st.session_state.get(loc_key, locs[-1])),
+                              format_func=lambda k: T("cd_loc_other") if k.startswith("Other") else k,
+                              help=T("h_cd_location"), key=f"{loc_key}_{lang}")
+    st.session_state[loc_key] = location
+    commission = q[1].number_input(T("cd_commission_in"), min_value=0.0, max_value=10.0,
+                                   value=5.0, step=0.5, help=T("h_cd_commission"),
+                                   key=K("commission"))
+    close_day = q[2].date_input(T("cd_close"), help=T("h_cd_close"), key=K("close_day"))
+    st_pts = None
+    if model == "BRRR":
+        st_pts = q[3].number_input(T("cd_st_points"), min_value=0.0, max_value=5.0, value=2.0,
+                                   step=0.5, help=T("h_cd_st_points"), key=K("st_points"))
+    ins_yr = result["insurance_monthly"] * 12
+    tax_yr = result["tax_monthly"] * 12
+    fees_typed = opt.get("lender_fees")
+    a, b = st.columns(2)
+    if model == "Rental":
+        loan = result["loan_amount"]
+        buy = purchase_cd(state, location, price, loan, rate / 100, opt.get("points", 0),
+                          fees_typed, ins_yr, tax_yr, escrow=True, close=close_day)
+        last = result["cash_flow_table"][-1]
+        sale = sale_cd(state, location, last["sale_price"], commission, last["loan_balance"])
+        with a:
+            show_buy_cd(buy, T("cd_purchase"), result["closing_costs"] + result["points_cost"]
+                        + (fees_typed or 0))
+        with b:
+            show_sale_cd(sale, T("cd_sale", n=exit_year, o=mn_ord(exit_year)),
+                         last["selling_cost"])
+    elif model == "BRRR":
+        buy = purchase_cd(state, location, price, result["hm_loan"], hm_rate / 100, st_pts,
+                          None, ins_yr, tax_yr, escrow=False, close=close_day, short_term=True)
+        refi = refinance_cd(state, location, arv, result["refi_loan"], post_rate / 100,
+                            opt.get("points", 0), fees_typed, tax_yr=result["tax_after_refi_yr"],
+                            ins_yr=ins_yr, escrow=True, close=close_day)
+        sale = sale_cd(state, location, result["sale_price"], commission,
+                       result["remaining_balance"])
+        with a:
+            show_buy_cd(buy, T("cd_purchase_st"), result["closing_costs"])
+            show_buy_cd(refi, T("cd_refi", m=refi_month, o=mn_ord(refi_month)),
+                        result["refi_cost"] + result["points_cost"])
+        with b:
+            show_sale_cd(sale, T("cd_sale", n=exit_year, o=mn_ord(exit_year)),
+                         result["sale_price"] - result["net_sale_proceeds"]
+                         - result["remaining_balance"])
+    else:
+        buy = purchase_cd(state, location, price, result["hm_loan"], hm_rate / 100, points,
+                          None, ins_yr, tax_yr, escrow=False, close=close_day, short_term=True)
+        sale = sale_cd(state, location, arv, commission, result["hm_loan"])
+        with a:
+            show_buy_cd(buy, T("cd_purchase_st"), result["closing_costs"] + result["hm_points"])
+        with b:
+            show_sale_cd(sale, T("cd_sale_flip", n=hold), result["selling_cost"])
+    st.caption(T("cd_sources"))
 st.divider()
 st.caption(T("disclaimer"))

@@ -284,7 +284,7 @@ def analyze_brrr(state, property_type, scenario,
     refi_cost = rl * refi_cost_pct
     pulled -= points_cost   # points are paid out of the refinance cash
     pulled -= refi_cost     # so are the refinance closing costs
-    pulled = round(pulled, 2)   # rate/term nets to exactly $0, not 1e-11
+    pulled = round(pulled, 2) + 0.0   # rate/term nets to exactly $0 (not 1e-11 or -0)
     left = cash_left_in_deal(ci, pulled)
 
     # --- monthly stream + IRR ---

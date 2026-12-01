@@ -30,6 +30,7 @@ def test_points_are_financed_too():
     r = analyze_deal(**D, points=1)
     assert r["refi_loan"] == pytest.approx(187500 / (1 - .055))
     assert r["cash_pulled_out"] == 0
+    assert str(r["cash_pulled_out"]) == "0.0"          # never shows as "-0"
 
 
 def test_lender_cap_you_pay_the_rest():
