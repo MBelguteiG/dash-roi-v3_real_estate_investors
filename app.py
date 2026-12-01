@@ -1029,15 +1029,19 @@ def show_sale_cd(cd, title, app_amount):
 
 with cdt:
     st.caption(T("cd_intro"))
-    q = st.columns([1, 1, 1, 2])
+    st.warning(T("regz_estimate"))
+    q = st.columns([1, 1, 1, 1, 1])
     commission = q[0].number_input(T("cd_commission_in"), min_value=0.0, max_value=10.0,
                                    value=5.0, step=0.5, help=T("h_cd_commission"),
                                    key=K("commission"))
     close_day = q[1].date_input(T("cd_close"), help=T("h_cd_close"), key=K("close_day"))
     st_pts = None
     if model == "BRRR":
-        st_pts = q[2].number_input(T("cd_st_points"), min_value=0.0, max_value=5.0, value=2.0,
+        st_pts = q[3].number_input(T("cd_st_points"), min_value=0.0, max_value=5.0, value=2.0,
                                    step=0.5, help=T("h_cd_st_points"), key=K("st_points"))
+    title_in = q[2].number_input(T("cd_title_in"), value=None, min_value=0.0, step=100.0,
+                                 placeholder=T("cd_title_ph"), help=T("h_cd_title_in"),
+                                 key=K("title_total"))
     ins_yr = result["insurance_monthly"] * 12
     tax_yr = result["tax_monthly"] * 12
     fees_typed = opt.get("lender_fees")
@@ -1045,7 +1049,8 @@ with cdt:
     if model == "Rental":
         loan = result["loan_amount"]
         buy = purchase_cd(state, location, price, loan, rate / 100, opt.get("points", 0),
-                          fees_typed, ins_yr, tax_yr, escrow=True, close=close_day)
+                          fees_typed, ins_yr, tax_yr, escrow=True, close=close_day,
+                          title_total=title_in)
         last = result["cash_flow_table"][-1]
         sale = sale_cd(state, location, last["sale_price"], commission, last["loan_balance"])
         with a:
@@ -1059,7 +1064,7 @@ with cdt:
                           None, ins_yr, tax_yr, escrow=False, close=close_day, short_term=True)
         refi = refinance_cd(state, location, arv, result["refi_loan"], post_rate / 100,
                             opt.get("points", 0), fees_typed, tax_yr=result["tax_after_refi_yr"],
-                            ins_yr=ins_yr, escrow=True, close=close_day)
+                            ins_yr=ins_yr, escrow=True, close=close_day, title_total=title_in)
         sale = sale_cd(state, location, result["sale_price"], commission,
                        result["remaining_balance"])
         with a:
@@ -1080,4 +1085,4 @@ with cdt:
             show_sale_cd(sale, T("cd_sale_flip", n=hold), result["selling_cost"])
     st.caption(T("cd_sources"))
 st.divider()
-st.caption(T("disclaimer"))
+st.caption(T("disclaimer") + " " + T("regz_estimate"))

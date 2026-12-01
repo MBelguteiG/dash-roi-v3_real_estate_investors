@@ -507,14 +507,18 @@ TEXT = {
     # --- Closing costs tab (Dec 1, 2026) ---
     "tab_cd": ("Closing costs", "Хэлцлийн зардал"),
     "cd_intro": ("Estimated closing costs, line by line, in the Closing Disclosure layout. "
-                 "Loans for investment property are business-purpose loans, so lenders give a "
-                 "settlement statement instead of an official Closing Disclosure. Lender and "
-                 "title fees are estimates; ask your lender and title company for quotes.",
+                 "Most investment-property loans are business-purpose loans, so lenders give a "
+                 "settlement statement instead of an official Closing Disclosure. Taxes and "
+                 "recording fees follow the law. Lender, appraisal, title and settlement fees are "
+                 "samples from two real closings (Illinois 2024, California 2026); type the fees "
+                 "from your own Loan Estimate for your deal.",
                  "Хэлцлийн зардлын тооцоо, мөр бүрээр, Closing Disclosure маягтын бүтцээр. "
-                 "Хөрөнгө оруулалтын үл хөдлөх хөрөнгийн зээл нь бизнесийн зориулалттай зээл тул "
+                 "Хөрөнгө оруулалтын үл хөдлөх хөрөнгийн ихэнх зээл бизнесийн зориулалттай тул "
                  "зээлдүүлэгч албан ёсны Closing Disclosure биш, тооцоо нийлсэн хуудас өгдөг. "
-                 "Зээлдүүлэгч болон өмчлөх эрхийн даатгалын компанийн хураамж нь ойролцоо дүн тул "
-                 "тэднээс үнийн санал аваарай."),
+                 "Татвар, бүртгэлийн хураамжийг хуулийн дагуу тооцов. Зээлдүүлэгчийн хураамж, "
+                 "үнэлгээ, өмчлөх эрхийн даатгал, хэлцлийн хураамж нь хоёр бодит хэлцлийн жишээ "
+                 "дүн (Иллинойс 2024, Калифорни 2026); өөрийн Loan Estimate дээрх хураамжийг "
+                 "оруулна уу."),
     "cd_location": ("City", "Хот"),
     "h_cd_location": ("Sets the city transfer tax and who pays which costs by local custom. "
                       "Not listed? Pick 'Other' - it uses the state and county taxes only; "
@@ -522,6 +526,20 @@ TEXT = {
                       "Хотын өмчлөл шилжүүлэх татвар болон аль зардлыг хэн төлөх орон нутгийн "
                       "заншлыг тодорхойлно. Жагсаалтад байхгүй бол 'Бусад'-ыг сонгоно уу - зөвхөн "
                       "муж улс, тойргийн татварыг тооцно; таны хот нэмэлт татвартай байж болно."),
+    "regz_estimate": ("Your actual rate, payment, and costs could be higher. Get an official "
+                      "Loan Estimate before choosing a loan.",
+                      "Таны бодит хүү, сарын төлбөр, зардал үүнээс өндөр байж болно. Зээл "
+                      "сонгохоосоо өмнө албан ёсны Loan Estimate (Зээлийн урьдчилсан тооцоо) аваарай."),
+    "cd_title_in": ("Title & settlement fees", "Өмчлөх эрхийн даатгал, хэлцлийн хураамж"),
+    "cd_title_ph": ("sample estimate", "жишээ тооцоо"),
+    "h_cd_title_in": ("Optional. Type the total of section C (title and settlement fees) from your "
+                      "own Loan Estimate. It replaces the sample estimate for the loan you keep "
+                      "(Rental purchase, BRRR refinance).",
+                      "Заавал биш. Өөрийн Loan Estimate-ийн C хэсгийн (өмчлөх эрхийн даатгал, "
+                      "хэлцлийн хураамж) нийт дүнг оруулна уу. Урт хугацааны зээлийн (түрээсийн "
+                      "байрны худалдан авалт, АЗТД-ийн дахин санхүүжилт) жишээ тооцоог орлоно."),
+    "cd_title_total": ("Title & settlement fees (your quote)",
+                       "Өмчлөх эрхийн даатгал, хэлцлийн хураамж (таны авсан үнийн санал)"),
     "cd_loc_other": ("Other city", "Бусад хот"),
     "cd_commission_in": ("Agent commission %", "Агентын шимтгэл %"),
     "h_cd_commission": ("Total paid to both agents when you sell. National average about 5.5% "

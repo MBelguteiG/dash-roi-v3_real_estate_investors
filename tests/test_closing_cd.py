@@ -79,3 +79,10 @@ def test_california_proration_by_half():
     assert pay == 400.00 and b == date(2026, 7, 1)                       # 40 days x $10
     cr, a, b = tax_proration(date(2026, 9, 15), 3650, "California")     # 1st half not due
     assert cr == -760.00 and a == date(2026, 7, 1)                       # 76 days x $10
+
+
+def test_title_quote_replaces_section_c():
+    cd = purchase_cd("Illinois", "Schaumburg", 296000, 222000, .07875, ins_yr=1902.96,
+                     tax_yr=5305.20, close=date(2024, 11, 18), title_total=3500)
+    assert amounts(cd, "C") == {"cd_title_total": 3500}
+    assert cd["closing_costs"] == pytest.approx(1690 + 799.56 + 3500 + 214 + 550)

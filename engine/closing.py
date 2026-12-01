@@ -201,7 +201,8 @@ def _line(key, amount, **kw):
 
 
 def purchase_cd(state, location, price, loan, rate, points_pct=0.0, lender_fees=None,
-                ins_yr=0.0, tax_yr=0.0, escrow=True, close=None, short_term=False):
+                ins_yr=0.0, tax_yr=0.0, escrow=True, close=None, short_term=False,
+                title_total=None):
     """Buyer's side of a purchase (with a loan, or none if loan == 0)."""
     f, loc = FEES[state], LOCATIONS[location]
     close = close or date.today()
@@ -252,11 +253,12 @@ def purchase_cd(state, location, price, loan, rate, points_pct=0.0, lender_fees=
                    _line("cd_esc_adj", esc["adjustment"])]
     pr, p_from, p_to = tax_proration(close, tax_yr, state)
     return _finish(S, extra=dict(proration=pr, proration_from=p_from, proration_to=p_to,
-                                 close=close, first_payment=fp, escrow=esc))
+                                 close=close, first_payment=fp, escrow=esc),
+                   title_total=title_total)
 
 
 def refinance_cd(state, location, value, loan, rate, points_pct=0.0, lender_fees=None,
-                 tax_yr=0.0, ins_yr=0.0, escrow=True, close=None):
+                 tax_yr=0.0, ins_yr=0.0, escrow=True, close=None, title_total=None):
     """Borrower's side of a refinance (no sale, no transfer tax)."""
     f = FEES[state]
     close = close or date.today()
@@ -291,7 +293,8 @@ def refinance_cd(state, location, value, loan, rate, points_pct=0.0, lender_fees
         S["G"] += [_line("cd_esc_ins", esc["ins"], months=esc["ins_months"], monthly=esc["ins_monthly"]),
                    _line("cd_esc_tax", esc["tax"], months=esc["tax_months"], monthly=esc["tax_monthly"]),
                    _line("cd_esc_adj", esc["adjustment"])]
-    return _finish(S, extra=dict(close=close, first_payment=fp, escrow=esc))
+    return _finish(S, extra=dict(close=close, first_payment=fp, escrow=esc),
+                   title_total=title_total)
 
 
 def sale_cd(state, location, price, commission_pct=5.0, payoff=0.0):
@@ -319,7 +322,9 @@ def sale_cd(state, location, price, commission_pct=5.0, payoff=0.0):
                 net=round(price - total - payoff, 2))
 
 
-def _finish(S, extra):
+def _finish(S, extra, title_total=None):
+    if title_total is not None:        # the user's own quote replaces section C
+        S["C"] = [_line("cd_title_total", title_total)]
     tot = {s: round(sum(l["amount"] for l in S[s]), 2) for s in S}
     costs = round(sum(tot[s] for s in "ABCEH"), 2)
     return dict(sections=S, totals=tot, closing_costs=costs,
