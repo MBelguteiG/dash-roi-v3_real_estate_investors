@@ -33,11 +33,27 @@ from engine.flip import (hm_points, buying_closing_costs, monthly_holding_cost,
 
 
 
+def reassess_after_rehab(state, major_rehab, tax_reassess):
+    """
+    Is property tax reassessed on the value after repairs? (Dec 1, 2026)
+    Illinois: yes - finished improvements are added to the assessment
+      (35 ILCS 200/9-180, pro-rata from completion) and property is assessed
+      at market value.
+    California: only for "new construction" - additions or a major
+      rehabilitation (Rev. & Tax. Code 70; Rule 463). Normal repairs are not
+      reassessed, so it is off unless the user ticks major_rehab.
+    """
+    if tax_reassess is not None:
+        return tax_reassess
+    return state == "Illinois" or bool(major_rehab)
+
+
 def analyze_rental(state, property_type, scenario,
                  price, down_pct, annual_rate, rehab, base_rent,
                  exit_year, target_irr, overrides=None,hoa_override=None,
                  points=0.0, point_rate_cut=0.0025, dscr_min=DSCR_LENDER_MIN,
-                 tax_override=None, insurance_override=None, v2_method=False):
+                 tax_override=None, insurance_override=None, v2_method=False,
+                 major_rehab=False, tax_reassess=None):
 
     """
     Run the full Rental analysis for one deal.
@@ -66,6 +82,12 @@ def analyze_rental(state, property_type, scenario,
         hoa = hoa_override
     if tax_override is not None:         # exact $/yr -> same rate-on-price shape
         tax_rate = tax_override / price
+    # Rental with a repair budget: the value after repairs (price + repairs)
+    # is taxed from year 1 where the state reassesses improvements.
+    reassessed = (not v2_method and rehab > 0
+                  and reassess_after_rehab(state, major_rehab, tax_reassess))
+    if reassessed:
+        tax_rate = tax_rate * (price + rehab) / price
     if insurance_override is not None:
         annual_insurance = insurance_override
     rent_growth = a["RentGrowth Annual"]
@@ -189,7 +211,8 @@ def analyze_brrr(state, property_type, scenario,
                  price, rehab, base_rent, exit_year, target_irr,
                  arv, hm_ltv, hm_rate, refi_ltv, refi_month, post_refi_rate, refi_type="Cash-Out",hoa_override=None,points=0.0, point_rate_cut=0.0025,
                  dscr_min=DSCR_LENDER_MIN, tax_override=None, insurance_override=None,
-                 rent_during_rehab=False, refi_closing=None, tax_growth_override=None):
+                 rent_during_rehab=False, refi_closing=None, tax_growth_override=None,
+                 major_rehab=False, tax_reassess=None):
     """
     Run the full BRRR analysis for one deal. Uses only the BRRR engine
     (brrr.py) - never retrofits Rental. Monthly stream + annualized IRR
@@ -220,6 +243,11 @@ def analyze_brrr(state, property_type, scenario,
         hoa = hoa_override
     if tax_override is not None:         # exact $/yr -> same rate-on-price shape
         tax_rate = tax_override / price
+    # After the refinance the repairs are done: where the state reassesses
+    # improvements, tax is on the value after repairs (same rate, new base).
+    reassessed = (not rent_during_rehab
+                  and reassess_after_rehab(state, major_rehab, tax_reassess))
+    tax_rate_after = tax_rate * arv / price if reassessed else tax_rate
     if insurance_override is not None:
         annual_insurance = insurance_override
     rent_growth = a["RentGrowth Annual"]
@@ -263,7 +291,7 @@ def analyze_brrr(state, property_type, scenario,
         annual_insurance=annual_insurance, hoa=hoa, base_maint=base_maint,
         mgmt_rate=mgmt_rate, capex_rate=capex_rate, rent_growth=rent_growth,
         tax_growth=tax_growth, inflation=inflation,return_rows=True,
-        rent_during_rehab=rent_during_rehab,
+        rent_during_rehab=rent_during_rehab, tax_rate_after_refi=tax_rate_after,
     )
     monthly[refi_month] -= points_cost + refi_cost   # paid at the refinance
     for row in mrows:
@@ -282,7 +310,7 @@ def analyze_brrr(state, property_type, scenario,
     coc = post_refi_cf / left if left > 0 else None   # all cash out: no denominator
 
     # --- lender view: post-refi DSCR on Year-1 NOI (v2 B39 / B40) ---
-    years = project(exit_year, base_rent, vacancy_rate, price, tax_rate,
+    years = project(exit_year, base_rent, vacancy_rate, price, tax_rate_after,
                     annual_insurance, hoa, base_maint, mgmt_rate,
                     rent_growth, tax_growth, inflation)
     noi_y1 = years[0]["noi_annual"]
@@ -295,7 +323,7 @@ def analyze_brrr(state, property_type, scenario,
 
     # --- required rent on POST-REFI debt (v2 B35 wrongly uses purchase mortgage) ---
     refi_debt = annual_debt_service(rl, post_refi_rate)
-    req_rent = required_rent(refi_debt, tax_rate, price, annual_insurance, hoa,
+    req_rent = required_rent(refi_debt, tax_rate_after, price, annual_insurance, hoa,
                              vacancy_rate, maint_rate, mgmt_rate, capex_rate)
     req_rent_lender = required_rent_lender(refi_pitia, dscr_min)
     cushion = base_rent - req_rent
@@ -356,6 +384,8 @@ def analyze_brrr(state, property_type, scenario,
         "refi_month": refi_month,
         "rehab_interest": rehab_interest,
         "rehab_carry": rehab_carry,
+        "tax_reassessed": reassessed,
+        "tax_after_refi_yr": price * tax_rate_after,
         # equity after the refi = value - new loan = cash left + value created
         "arv": arv,
         "equity_after_refi": arv - rl,
@@ -464,6 +494,9 @@ def analyze_deal(model, **inputs):
     overrides = inputs.pop("overrides", None)
     # Pin property-tax growth (used to keep results checked before the Nov 29,
     # 2026 change, when tax growth became the state-law formula).
+    if model == "Flip":     # Flip: tax stays on the purchase price while fixing
+        inputs.pop("tax_reassess", None)
+        inputs.pop("major_rehab", None)
     tg = inputs.pop("tax_growth_override", None)
     if tg is not None:
         if model == "BRRR":

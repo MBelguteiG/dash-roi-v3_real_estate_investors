@@ -4,6 +4,7 @@ import streamlit.components.v1 as components
 from engine.analyze import analyze_deal
 from engine.solvers import max_price_irr, max_price_dscr, max_price_all_cash_out
 from engine.verdict import approval_likelihood
+from engine.split import profit_split
 from engine import agency
 import plotly.graph_objects as go
 import pandas as pd
@@ -335,13 +336,21 @@ with st.container(border=True):
                                    format_func=lambda r: T("rt_" + r),
                                    help=T("h_refi_type"), key=f"refi_{lang}")
         st.session_state["refi_val"] = refi_type
+        if state == "California":
+            major_rehab = d[6].checkbox(T("major_rehab"), help=T("h_major_rehab"),
+                                        key=f"{K('major')}_{lang}",
+                                        value=st.session_state.get("major_val", False))
+            st.session_state["major_val"] = major_rehab
+        else:
+            major_rehab = False
+            d[6].caption(T("il_reassess"))
         deal = None if missing() else dict(model="BRRR", state=state, property_type=property_type,
                     scenario=scenario, price=price, rehab=rehab,
                     base_rent=rent, exit_year=exit_year,
                     target_irr=target / 100, arv=arv, hm_ltv=hm_ltv / 100,
                     hm_rate=hm_rate / 100, refi_ltv=refi_ltv / 100,
                     refi_month=refi_month, post_refi_rate=post_rate / 100,
-                    refi_type=refi_type)
+                    refi_type=refi_type, major_rehab=major_rehab)
     else:
         price = num(c[2], "price", step=5000,
                                   help=T("h_price_before"), key=K("price"))
@@ -709,6 +718,15 @@ with inv:
                 st.info(msg)
             else:
                 st.warning(msg + T("k_repairs_low"))
+            split = profit_split(result)
+            if split:
+                if split["all_negative"]:
+                    st.warning(T("k_sale_only", n=exit_year))
+                st.markdown(T("k_split" if model == "BRRR" else "k_split_rental", cf=money(split["cash_flow"]),
+                              sale=money(split["sale_part"]),
+                              total=money(split["total"])).replace("$", "\\$"))
+                if model == "BRRR" and result.get("tax_reassessed"):
+                    st.caption(T("k_tax_arv", x=money(result["tax_after_refi_yr"])).replace("$", "\\$"))
 
     with b:
         st.markdown("#### " + T("fix"))

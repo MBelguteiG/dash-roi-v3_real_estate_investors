@@ -11,7 +11,8 @@ from tests.test_regression_brrr import B01
 
 # BDash's IL condo check deal (2026-11-11), without points
 CONDO = dict(model="BRRR", refi_closing=False,  # before refi closing costs (Nov 19)
-           state="Illinois", tax_growth_override=0.03,  # tax growth before Nov 29
+           state="Illinois", tax_reassess=False,  # tax on price (before Dec 1)
+            tax_growth_override=0.03,  # tax growth before Nov 29
            property_type="Condo", scenario="Base",
              price=200000, rehab=25000, arv=300000, base_rent=2100, exit_year=4,
              target_irr=0.10, hm_ltv=0.80, hm_rate=0.12, refi_month=6,

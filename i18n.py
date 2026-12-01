@@ -472,6 +472,36 @@ TEXT = {
     "k_bank": ("Bank test: rent ÷ PITIA is {x}x. Your lender minimum is {m}x.",
                "Банкны шалгуур: түрээс / сарын төлбөрийн харьцаа {x}x. "
                "Банкны шаардах доод харьцаа {m}x."),
+    "major_rehab": ("Rehab adds space or is a major rehabilitation",
+                    "Засвар талбай нэмэх эсвэл их засвар"),
+    "h_major_rehab": ("California reassesses only new construction: added space, or a "
+                      "rehab so major the home is like new (Rev. & Tax. Code §70). "
+                      "Tick it and tax after the refinance is on the value after repairs. "
+                      "Normal repairs keep the tax on the purchase price.",
+                      "Калифорнид зөвхөн шинэ барилга угсралтын ажлыг дахин үнэлдэг: "
+                      "талбай нэмэх, эсвэл байрыг шинэ мэт болгох их засвар "
+                      "(Rev. & Tax. Code §70). Сонговол дахин санхүүжилтийн дараах "
+                      "татварыг засварын дараах үнэ цэнээр бодно. Энгийн засварын үед татвар "
+                      "худалдан авсан үнээр хэвээр байна."),
+    "il_reassess": ("Illinois: after the repairs, property tax is on the value after repairs "
+                    "(35 ILCS 200/9-180).",
+                    "Иллинойс: засварын дараа үл хөдлөх эд хөрөнгийн албан татварыг засварын "
+                    "дараах үнэ цэнээр бодно (35 ILCS 200/9-180)."),
+    "k_tax_arv": ("Property tax after the refinance: {x} a year, on the value after repairs.",
+                  "Дахин санхүүжилтийн дараах үл хөдлөх эд хөрөнгийн албан татвар: жилд {x}, "
+                  "засварын дараах үнэ цэнээр."),
+    "k_sale_only": ("Cash flow is negative every year for all {n} years. All the profit "
+                    "depends on the sale, and on prices rising as assumed.",
+                    "Мөнгөн урсгал {n} жилийн турш жил бүр сөрөг байна. Бүх ашиг зарахаас, "
+                    "мөн үнэ тооцсоны дагуу өсөхөөс хамаарна."),
+    "k_split": ("Where the profit comes from: yearly cash flow {cf} + sale and refinance "
+                "after your cash back {sale} = total profit {total}.",
+                "Ашиг хаанаас бүрдэх вэ: жилийн мөнгөн урсгал {cf} + зарах болон дахин "
+                "санхүүжилтээс оруулсан мөнгөө хассаны дараах дүн {sale} = нийт ашиг {total}."),
+    "k_split_rental": ("Where the profit comes from: yearly cash flow {cf} + sale after "
+                       "your cash back {sale} = total profit {total}.",
+                       "Ашиг хаанаас бүрдэх вэ: жилийн мөнгөн урсгал {cf} + зарахаас оруулсан "
+                       "мөнгөө хассаны дараах дүн {sale} = нийт ашиг {total}."),
     "k_return_aco": ("Return test: the refi gives back all the cash you put in",
                     "Өгөөж зорилтод хүрсэн эсэх: дахин санхүүжилтээр оруулсан бүх мөнгөө буцааж авна"),
     "k_return": ("Return test: {x} a year. Your goal is {goal}%.",

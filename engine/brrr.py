@@ -218,7 +218,7 @@ def build_brrr_monthly_stream(purchase_price, rehab, hm_ltv, hm_rate, refi_ltv, 
                               cash_invested_amt, base_rent, vacancy_rate, tax_rate,
                               annual_insurance, hoa, base_maint, mgmt_rate, capex_rate,
                               rent_growth, tax_growth, inflation,return_rows=False,
-                              rent_during_rehab=False):
+                              rent_during_rehab=False, tax_rate_after_refi=None):
     """
     Monthly Month 0..exit stream (v2 'BRRR Amortization' col H):
     month 0 = -cash invested; each month = (NOI_year - CapEx)/12 - payment,
@@ -239,7 +239,11 @@ def build_brrr_monthly_stream(purchase_price, rehab, hm_ltv, hm_rate, refi_ltv, 
     years = project(exit_year, base_rent, vacancy_rate, purchase_price, tax_rate,
                     annual_insurance, hoa, base_maint, mgmt_rate,
                     rent_growth, tax_growth, inflation)
-    noi_by_year = {y["year"]: y["noi_annual"] for y in years}
+    # after the refinance, tax may be on the value after repairs (Dec 1, 2026)
+    years_after = years if tax_rate_after_refi in (None, tax_rate) else project(
+        exit_year, base_rent, vacancy_rate, purchase_price, tax_rate_after_refi,
+        annual_insurance, hoa, base_maint, mgmt_rate, rent_growth, tax_growth, inflation)
+    noi_by_year = {y["year"]: y["noi_annual"] for y in years_after}
     capex_by_year = {y["year"]: y["rent"] * 12 * capex_rate for y in years}
     # monthly carrying costs while empty: property tax + insurance + HOA
     carry_by_year = {y["year"]: y["property_tax"] + y["insurance"] + y["hoa"]

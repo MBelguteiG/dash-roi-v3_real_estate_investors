@@ -6,7 +6,8 @@ Months 1-6: interest 192,000 x 1% x 6 = 11,520; tax 5,040/12 + insurance
 import pytest
 from engine.analyze import analyze_deal
 
-DEAL = dict(model="BRRR", state="Illinois", property_type="Townhouse",
+DEAL = dict(model="BRRR", state="Illinois", tax_reassess=False,  # tax on price (before Dec 1)
+            property_type="Townhouse",
             scenario="Conservative", price=240000, rehab=25000, arv=325000,
             base_rent=2800, exit_year=5, target_irr=0.10, hm_ltv=0.80, hm_rate=0.12,
             refi_month=6, refi_ltv=0.75, post_refi_rate=0.078, refi_type="Cash-Out")
