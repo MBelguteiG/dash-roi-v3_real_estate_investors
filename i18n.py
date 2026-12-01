@@ -133,9 +133,9 @@ TEXT = {
                     "Шинэ 30 жилийн зээлийн жилийн хүү. Банкны өнөөдрийн санал болгож буй "
                     "хүүг оруулна уу; хүү байнга өөрчлөгддөг."),
     "h_refi_type": ("Cash-Out: borrow the full % and take cash back out. "
-                    "Rate/Term: borrow only enough to pay off the short-term loan.",
+                    "Rate/Term: borrow enough to pay off the short-term loan plus the refinance closing costs, with no cash back.",
                     "Дахин санхүүжилт (бэлэн мөнгө гаргаж авах): зээлийг бүтэн хувиар авч, бэлэн мөнгө буцааж авна. "
-                    "Дахин санхүүжилт (зөвхөн зээлийн нөхцөл солих): зөвхөн богино хугацааны зээлээ төлөх хэмжээгээр зээлнэ."),
+                    "Дахин санхүүжилт (зөвхөн зээлийн нөхцөл солих): богино хугацааны зээл болон дахин санхүүжилтийн зардлыг төлөх хэмжээгээр зээлнэ, бэлэн мөнгө буцааж авахгүй."),
     "h_hold": ("From buying to selling.", "Худалдаж авснаас зарах хүртэлх хугацаа."),
     "h_profit_goal": ("The profit you want, as a % of the sale price.",
                       "Зарах үнийн хувиар хүсч буй ашиг."),
@@ -340,6 +340,8 @@ TEXT = {
                     "Оруулсан мөнгөө бүрэн буцааж авсан, нэмээд {x}"),
     "c_of_invested": ("You put in {x}; refinance gave back {y}",
                       "Та {x} оруулсан; дахин санхүүжилтээр {y} буцааж авсан"),
+    "c_refi_paid": ("You put in {x}; you paid {y} more at the refinance",
+                    "Та {x} оруулсан; дахин санхүүжилтийн үед {y} нэмж төлсөн"),
     "c_flip_months": ("{n}-month flip, as a yearly rate", "{n} сарын өгөөжийг жилээр тооцсон"),
     "c_holding": ("holding {x} / mo", "эзэмших зардал {x} / сар"),
     "c_vs_asking": ("vs {x} asking", "худалдагчийн зарах үнэ {x}"),

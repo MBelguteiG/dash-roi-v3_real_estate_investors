@@ -212,7 +212,7 @@ def analyze_brrr(state, property_type, scenario,
                  arv, hm_ltv, hm_rate, refi_ltv, refi_month, post_refi_rate, refi_type="Cash-Out",hoa_override=None,points=0.0, point_rate_cut=0.0025,
                  dscr_min=DSCR_LENDER_MIN, tax_override=None, insurance_override=None,
                  rent_during_rehab=False, refi_closing=None, tax_growth_override=None,
-                 major_rehab=False, tax_reassess=None):
+                 major_rehab=False, tax_reassess=None, rt_finance_costs=None):
     """
     Run the full BRRR analysis for one deal. Uses only the BRRR engine
     (brrr.py) - never retrofits Rental. Monthly stream + annualized IRR
@@ -259,7 +259,12 @@ def analyze_brrr(state, property_type, scenario,
     if refi_type not in ("Cash-Out", "Rate/Term"):
         raise ValueError(f"Unknown refi type: {refi_type}")
     if refi_type == "Rate/Term":
-        refi_ltv = rate_term_ltv(arv, refi_ltv, price, hm_ltv)
+        # Rate/term: the new loan also pays the refinance costs and points
+        # (Fannie Mae B2-1.3-02). Off on the v2 path so v2 parity still matches.
+        if rt_finance_costs is None:
+            rt_finance_costs = not rent_during_rehab
+        share = refi_cost_pct + max(points, 0) / 100 if rt_finance_costs else 0.0
+        refi_ltv = rate_term_ltv(arv, refi_ltv, price, hm_ltv, share)
 
     # --- loans + cash (v2 method: the stream already carries HM interest) ---
     hm = hard_money_loan(price, hm_ltv)
@@ -279,6 +284,7 @@ def analyze_brrr(state, property_type, scenario,
     refi_cost = rl * refi_cost_pct
     pulled -= points_cost   # points are paid out of the refinance cash
     pulled -= refi_cost     # so are the refinance closing costs
+    pulled = round(pulled, 2)   # rate/term nets to exactly $0, not 1e-11
     left = cash_left_in_deal(ci, pulled)
 
     # --- monthly stream + IRR ---

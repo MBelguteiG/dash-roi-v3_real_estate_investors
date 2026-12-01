@@ -35,14 +35,20 @@ def cash_pulled_out(arv, refi_ltv, purchase_price, hm_ltv):
     """Gross cash from refi = refi loan - hard-money principal (v2: B23)."""
     return refi_loan(arv, refi_ltv) - hard_money_loan(purchase_price, hm_ltv)
 
-def rate_term_ltv(arv, refi_ltv, purchase_price, hm_ltv):
+def rate_term_ltv(arv, refi_ltv, purchase_price, hm_ltv, cost_share=0.0):
     """
-    Rate/term refi: the new loan only pays off the hard-money principal
-    (no cash out), capped by the lender's max refi LTV. Returned as an
-    effective LTV on ARV so every downstream refi calculation is unchanged.
+    Rate/term refi: the new loan pays off the hard-money principal and, since
+    Dec 1, 2026, also the refinance closing costs and points (cost_share = their
+    share of the new loan). Fannie Mae limited cash-out refinance, Selling Guide
+    B2-1.3-02: the new loan may pay off the first lien and finance closing costs,
+    prepaids and points. Because the costs are a % of the new loan:
+        loan = payoff + loan x cost_share  ->  loan = payoff / (1 - cost_share)
+    Capped by the lender's max refi LTV; above the cap the borrower pays the rest.
+    No cash back is modelled. Returned as an effective LTV on ARV so every
+    downstream refi calculation is unchanged.
     """
     payoff = hard_money_loan(purchase_price, hm_ltv)
-    return min(refi_ltv, payoff / arv)
+    return min(refi_ltv, payoff / (1 - cost_share) / arv)
 
 
 def cash_invested(purchase_price, rehab, closing_cost, hm_ltv,

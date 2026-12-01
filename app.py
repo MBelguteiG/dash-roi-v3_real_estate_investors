@@ -1,6 +1,6 @@
 import math
 import streamlit as st
-import streamlit.components.v1 as components
+
 from engine.analyze import analyze_deal
 from engine.solvers import max_price_irr, max_price_dscr, max_price_all_cash_out
 from engine.verdict import approval_likelihood
@@ -21,6 +21,8 @@ st.set_page_config(page_title="Dash ROI Pro v3", layout="wide")
 st.markdown(
     """<style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+    /* the hidden tap-helper frame for the ? pop-ups takes no space */
+    .stElementContainer:has(iframe[srcdoc*="__dashTips"]) {display:none;}
     [data-testid="stAppViewContainer"] *:not([data-testid="stIconMaterial"]) {
             font-family: 'Inter', sans-serif !important;
     }
@@ -89,7 +91,7 @@ st.markdown(
 # Help (?) pop-ups on phones (Nov 30, 2026). Streamlit opens them on mouse
 # hover, which iPhone Safari doesn't send on a tap. This small script opens the
 # pop-up when a ? is tapped and closes it when you tap anywhere else.
-components.html("""<script>
+st.iframe("""<script>
 const d = window.parent.document;
 if (!d.__dashTips) {
   d.__dashTips = true;
@@ -119,7 +121,7 @@ if (!d.__dashTips) {
     open = t;
   }, {passive: false});
 }
-</script>""", height=0)
+</script>""", height="content")
 
 
 def money(x):
@@ -476,8 +478,11 @@ elif model == "BRRR":
         tile(t[3], T("t_cash_left"), "$0", T("c_refi_more", x=money(-result["cash_left"])))
     else:
         back = result["cash_invested"] - result["cash_left"]
-        tile(t[3], T("t_cash_left"), money(result["cash_left"]),
-             T("c_of_invested", x=money(result["cash_invested"]), y=money(back)))
+        if back < 0:     # the refinance cost more than it paid back
+            cap_left = T("c_refi_paid", x=money(result["cash_invested"]), y=money(-back))
+        else:
+            cap_left = T("c_of_invested", x=money(result["cash_invested"]), y=money(back))
+        tile(t[3], T("t_cash_left"), money(result["cash_left"]), cap_left)
 else:
     walk_away = result["max_offer_mao"]
     tile(t[1], T("t_return"), f"{result['annualized_roi']:.2%}", T("c_flip_months", n=hold))
