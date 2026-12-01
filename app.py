@@ -282,7 +282,8 @@ def missing():
 
 opt = {}
 with st.container(border=True):
-    c = st.columns(8)
+    cols = st.columns(9)
+    c = [cols[0]] + cols[2:]     # cols[1] is the city, right after the state
     STATES = ["Illinois", "California"]
     TYPES = ["SFH", "Condo", "Townhouse", "Duplex"]
     state = c[0].selectbox(T("state"), STATES,
@@ -292,6 +293,14 @@ with st.container(border=True):
                                    index=TYPES.index(st.session_state.get("ptype_val", "SFH")),
                                    format_func=lambda p: T("pt_" + p), key=f"ptype_{lang}")
     st.session_state["state_val"] = state
+    # City (Dec 1, 2026): sets city transfer tax and local custom for closing costs
+    locs = locations_for(state)
+    loc_key = f"cdloc_{state}"
+    location = cols[1].selectbox(
+        T("cd_location"), locs, index=locs.index(st.session_state.get(loc_key, locs[-1])),
+        format_func=lambda k: T("cd_loc_other") if k.startswith("Other") else k,
+        help=T("h_cd_location"), key=f"{loc_key}_{lang}")
+    st.session_state[loc_key] = location
     st.session_state["ptype_val"] = property_type
     if model == "Rental":
         price = num(c[2], "price", step=5000,
@@ -1020,21 +1029,14 @@ def show_sale_cd(cd, title, app_amount):
 
 with cdt:
     st.caption(T("cd_intro"))
-    q = st.columns([2, 1, 1, 1])
-    locs = locations_for(state)
-    loc_key = f"cdloc_{state}"
-    location = q[0].selectbox(T("cd_location"), locs,
-                              index=locs.index(st.session_state.get(loc_key, locs[-1])),
-                              format_func=lambda k: T("cd_loc_other") if k.startswith("Other") else k,
-                              help=T("h_cd_location"), key=f"{loc_key}_{lang}")
-    st.session_state[loc_key] = location
-    commission = q[1].number_input(T("cd_commission_in"), min_value=0.0, max_value=10.0,
+    q = st.columns([1, 1, 1, 2])
+    commission = q[0].number_input(T("cd_commission_in"), min_value=0.0, max_value=10.0,
                                    value=5.0, step=0.5, help=T("h_cd_commission"),
                                    key=K("commission"))
-    close_day = q[2].date_input(T("cd_close"), help=T("h_cd_close"), key=K("close_day"))
+    close_day = q[1].date_input(T("cd_close"), help=T("h_cd_close"), key=K("close_day"))
     st_pts = None
     if model == "BRRR":
-        st_pts = q[3].number_input(T("cd_st_points"), min_value=0.0, max_value=5.0, value=2.0,
+        st_pts = q[2].number_input(T("cd_st_points"), min_value=0.0, max_value=5.0, value=2.0,
                                    step=0.5, help=T("h_cd_st_points"), key=K("st_points"))
     ins_yr = result["insurance_monthly"] * 12
     tax_yr = result["tax_monthly"] * 12

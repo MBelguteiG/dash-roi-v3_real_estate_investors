@@ -522,7 +522,7 @@ TEXT = {
                       "Хотын өмчлөл шилжүүлэх татвар болон аль зардлыг хэн төлөх орон нутгийн "
                       "заншлыг тодорхойлно. Жагсаалтад байхгүй бол 'Бусад'-ыг сонгоно уу - зөвхөн "
                       "муж улс, тойргийн татварыг тооцно; таны хот нэмэлт татвартай байж болно."),
-    "cd_loc_other": ("Other (state + county tax only)", "Бусад (зөвхөн муж улс, тойргийн татвар)"),
+    "cd_loc_other": ("Other city", "Бусад хот"),
     "cd_commission_in": ("Agent commission %", "Агентын шимтгэл %"),
     "h_cd_commission": ("Total paid to both agents when you sell. National average about 5.5% "
                         "(2026); investors often negotiate 4%-5%.",
