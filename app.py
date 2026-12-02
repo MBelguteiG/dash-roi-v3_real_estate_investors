@@ -738,9 +738,12 @@ with inv:
             if split:
                 if split["all_negative"]:
                     st.warning(T("k_sale_only", n=exit_year))
-                st.markdown(T("k_split" if model == "BRRR" else "k_split_rental", cf=money(split["cash_flow"]),
-                              sale=money(split["sale_part"]),
-                              total=money(split["total"])).replace("$", "\\$"))
+                sale_key = "k_split_sale" if model == "BRRR" else "k_split_sale_rental"
+                st.markdown((f"**{T('k_split_title')}**\n\n| | |\n|---|---:|\n"
+                             f"| {T('k_split_cf')} | {money(split['cash_flow'])} |\n"
+                             f"| + {T(sale_key)} | {money(split['sale_part'])} |\n"
+                             f"| **= {T('k_split_total')}** | **{money(split['total'])}** |"
+                             ).replace("$", "\\$"))
                 if model == "BRRR" and result.get("tax_reassessed"):
                     st.caption(T("k_tax_arv", x=money(result["tax_after_refi_yr"])).replace("$", "\\$"))
 
@@ -1082,7 +1085,7 @@ with cdt:
         with a:
             show_buy_cd(buy, T("cd_purchase_st"), result["closing_costs"] + result["hm_points"])
         with b:
-            show_sale_cd(sale, T("cd_sale_flip", n=hold), result["selling_cost"])
+            show_sale_cd(sale, T("cd_sale_flip", n=hold, o=mn_ord(hold)), result["selling_cost"])
     st.caption(T("cd_sources"))
 st.divider()
 st.caption(T("disclaimer") + " " + T("regz_estimate"))
