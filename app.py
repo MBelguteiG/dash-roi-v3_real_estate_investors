@@ -1072,8 +1072,10 @@ with cdt:
             show_sale_cd(sale, T("cd_sale", n=exit_year, o=mn_ord(exit_year)),
                          last["selling_cost"])
     elif model == "BRRR":
+        # the seller's tax at the purchase is on today's value, not the value after repairs
+        tax_buy = tax_yr * price / arv if result.get("tax_reassessed") else tax_yr
         buy = purchase_cd(state, location, price, result["hm_loan"], hm_rate / 100, st_pts,
-                          None, ins_yr, tax_yr, escrow=False, close=close_day, short_term=True)
+                          None, ins_yr, tax_buy, escrow=False, close=close_day, short_term=True)
         refi = refinance_cd(state, location, arv, result["refi_loan"], post_rate / 100,
                             opt.get("points", 0), fees_typed, tax_yr=result["tax_after_refi_yr"],
                             ins_yr=ins_yr, escrow=True, close=close_day, title_total=title_in)
