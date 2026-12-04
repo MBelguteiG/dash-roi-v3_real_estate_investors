@@ -300,26 +300,32 @@ def refinance_cd(state, location, value, loan, rate, points_pct=0.0, lender_fees
                    title_total=title_total)
 
 
-def sale_cd(state, location, price, commission_pct=5.0, payoff=0.0):
-    """Seller's side of the sale."""
+def sale_cd(state, location, price, commission_pct=5.0, payoff=0.0, years=0.0, inflation=0.0):
+    """
+    Seller's side of the sale. Flat fees (recording, attorney, hazard report)
+    are today's prices, so they grow with inflation to the year of the sale;
+    the owner's title policy grows with the sale price (Dec 4, 2026).
+    """
     f, loc = FEES[state], LOCATIONS[location]
+    grow = (1 + inflation) ** years
     S = {s: [] for s in "EH"}
     S["H"].append(_line("cd_commission", price * commission_pct / 100, pct=commission_pct))
     for key, _, seller in transfer_taxes(price, location):
         if seller:
             S["E"].append(_line(key, seller))
     if payoff > 0:
-        S["E"].append(_line("cd_rec_release", f["rec_release"]))
+        S["E"].append(_line("cd_rec_release", f["rec_release"] * grow))
     if state == "Illinois":
-        S["H"].append(_line("cd_title_owner", f["owners_seller"]))
-        S["H"].append(_line("cd_attorney", f["attorney"]))
+        # $580 on a $296,000 sale (BDash's Nov 2024 CD), scaled to this price
+        S["H"].append(_line("cd_title_owner", f["owners_seller"] * price / 296000))
+        S["H"].append(_line("cd_attorney", f["attorney"] * grow))
     else:
         share = {"buyer": 0.0, "seller": 1.0, "split": 0.5}[loc.get("escrow", "split")]
         if share:
             S["H"].append(_line("cd_escrow_fee", f["escrow_per_k"] * price / 1000 * share))
         if loc.get("owners", "seller") == "seller":
             S["H"].append(_line("cd_title_owner", f["owners_per_k"] * price / 1000))
-        S["H"].append(_line("cd_nhd", f["nhd"]))
+        S["H"].append(_line("cd_nhd", f["nhd"] * grow))
     total = sum(l["amount"] for s in S.values() for l in s)
     return dict(sections=S, total=round(total, 2), payoff=payoff,
                 net=round(price - total - payoff, 2))
@@ -357,6 +363,7 @@ def refi_costs(state, location, value, loan, rate, lender_fees=None, title_total
     return cd["closing_costs"]
 
 
-def sell_costs(state, location, sale_price, commission_pct=5.0, payoff=0.0):
+def sell_costs(state, location, sale_price, commission_pct=5.0, payoff=0.0, years=0.0,
+               inflation=0.0):
     return sale_cd(state, location or default_location(state), sale_price,
-                   commission_pct, payoff)["total"]
+                   commission_pct, payoff, years, inflation)["total"]

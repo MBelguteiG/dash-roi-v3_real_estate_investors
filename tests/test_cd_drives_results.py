@@ -25,7 +25,8 @@ def test_rental_matches_tab():
     assert r["closing_costs"] == pytest.approx(buy["closing_costs"])        # $7,496.56
     assert buy["closing_costs"] == pytest.approx(7496.56)
     last = r["cash_flow_table"][-1]
-    sale = sale_cd("Illinois", "Schaumburg", last["sale_price"], 5.0, last["loan_balance"])
+    sale = sale_cd("Illinois", "Schaumburg", last["sale_price"], 5.0, last["loan_balance"],
+                   5, r["inflation"])
     assert last["selling_cost"] == pytest.approx(sale["total"])
 
 
@@ -36,7 +37,7 @@ def test_brrr_matches_tab():
     assert r["closing_costs"] == pytest.approx(buy["closing_costs"])        # incl. 2% points
     refi = refinance_cd("Illinois", "Chicago", 390000, 292500, .079, escrow=False)
     assert r["refi_cost"] == pytest.approx(refi["closing_costs"])
-    sale = sale_cd("Illinois", "Chicago", r["sale_price"], 5.0, 1.0)
+    sale = sale_cd("Illinois", "Chicago", r["sale_price"], 5.0, 1.0, 9, r["inflation"])
     sell = r["sale_price"] - r["net_sale_proceeds"] - r["remaining_balance"]
     assert sell == pytest.approx(sale["total"])
 
@@ -53,7 +54,7 @@ def test_flip_matches_tab():
     buy = purchase_cd("California", "Sacramento", 200000, 160000, .12, 0.0, escrow=False,
                       short_term=True)
     assert r["closing_costs"] == pytest.approx(buy["closing_costs"])        # points apart
-    sale = sale_cd("California", "Sacramento", 300000, 5.0, 160000)
+    sale = sale_cd("California", "Sacramento", 300000, 5.0, 160000, 0.5, r["inflation"])
     assert r["selling_cost"] == pytest.approx(sale["total"])
 
 
@@ -69,3 +70,14 @@ def test_inputs_move_the_results():
             == pytest.approx(s * 0.01))
     nopts = analyze_deal(**B, st_points=0)
     assert analyze_deal(**B)["closing_costs"] - nopts["closing_costs"] == pytest.approx(187500 * .02)
+
+
+def test_sale_flat_fees_grow_with_inflation():
+    # Deal 3 check (Dec 4): year-9 sale of a $390,000-after-repairs BRRR, Illinois
+    r = analyze_deal(**{**B, "location": "Other Illinois", "price": 250000, "rehab": 50000,
+                        "arv": 390000, "refi_ltv": .80, "refi_type": "Rate/Term"})
+    sp, g = r["sale_price"], (1 + r["inflation"]) ** 9
+    import math
+    hand = (sp * .05 + math.ceil(sp / 500) * .75 + 107 * g + 550 * g + 580 * sp / 296000)
+    sell = r["sale_price"] - r["net_sale_proceeds"] - r["remaining_balance"]
+    assert sell == pytest.approx(hand, abs=0.02)

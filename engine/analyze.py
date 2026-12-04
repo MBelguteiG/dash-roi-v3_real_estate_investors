@@ -103,7 +103,7 @@ def analyze_rental(state, property_type, scenario,
                                 cd["lender_fees"], cd["title_total"]) / price
         sale0 = price * (1 + appreciation) ** exit_year
         selling_pct = sell_costs(state, cd["location"], sale0, cd["commission"],
-                                 loan0) / sale0
+                                 loan0, exit_year, inflation) / sale0
 
     loan = price - price * down_pct
     if points < 0:
@@ -287,7 +287,8 @@ def analyze_brrr(state, property_type, scenario,
             else:
                 refi_cost_pct = _refi_pct(arv * refi_ltv)
         sale0 = sale_price_at_exit(arv, appreciation, years_held_post_refi(exit_year, refi_month))
-        selling_pct = sell_costs(state, loc, sale0, cd["commission"], 1.0) / sale0
+        selling_pct = sell_costs(state, loc, sale0, cd["commission"], 1.0,
+                                 exit_year, inflation) / sale0
 
     if refi_type not in ("Cash-Out", "Rate/Term"):
         raise ValueError(f"Unknown refi type: {refi_type}")
@@ -414,6 +415,7 @@ def analyze_brrr(state, property_type, scenario,
         "points_cost": points_cost,
         "refi_cost": refi_cost,
         "refi_cost_pct": refi_cost_pct,
+        "price": price, "appreciation": appreciation,
         # pieces for the cost breakdown
         "hm_loan": hm,
         "down_payment": price - hm,
@@ -460,7 +462,8 @@ def analyze_flip(state, property_type, scenario,
         hm0 = hard_money_loan(price, hm_ltv)
         closing_pct = buy_costs(state, cd["location"], price, hm0, hm_rate, 0.0, None, None,
                                 short_term=True) / price
-        selling_pct = sell_costs(state, cd["location"], arv, cd["commission"], hm0) / arv
+        selling_pct = sell_costs(state, cd["location"], arv, cd["commission"], hm0,
+                                 hold_months / 12, a["Inflation Annual"]) / arv
 
     # --- project costs ---
     hm = hard_money_loan(price, hm_ltv)
@@ -515,6 +518,7 @@ def analyze_flip(state, property_type, scenario,
         "utilities_monthly": monthly_utilities,
         "upkeep_monthly": monthly_maint_security,
         "closing_pct": closing_pct, "selling_pct": selling_pct,
+        "inflation": a["Inflation Annual"],
         "cash_back_at_sale": arv - sell - hm,
     }
 

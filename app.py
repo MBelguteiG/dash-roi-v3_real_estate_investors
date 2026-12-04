@@ -5,6 +5,8 @@ from engine.analyze import analyze_deal
 from engine.solvers import max_price_irr, max_price_dscr, max_price_all_cash_out
 from engine.verdict import approval_likelihood
 from engine.split import profit_split
+from engine.returns import (rental_returns, brrr_returns, rental_schedule, brrr_schedule,
+                            flip_schedule, by_year)
 from engine.closing import (purchase_cd, refinance_cd, sale_cd, locations_for, FEES,
                             LOCATIONS)
 from engine import agency
@@ -726,8 +728,9 @@ if model in ("Rental", "BRRR") and result.get("points_cost", 0) > 0:
 
 
 # Tabs
-inv, lend, sens, cf, cdt = st.tabs(
-    [T("tab_inv"), T("tab_lend"), T("tab_sens"), T("tab_cf"), T("tab_cd")])
+inv, lend, sens, cf, ret, sch, cdt = st.tabs(
+    [T("tab_inv"), T("tab_lend"), T("tab_sens"), T("tab_cf"), T("tab_ret"), T("tab_sch"),
+     T("tab_cd")])
 
 with inv:
     a, b = st.columns(2)
@@ -996,6 +999,120 @@ with cf:
         st.caption(T("cf_dscr_by_year", x=dscr_row))
         st.caption(T("cf_cap_rental"))
 # ---------------------------------------------------------------------------
+# Return analysis and loan schedule (Dec 4, 2026; like Dash ROI v2's sheets)
+# ---------------------------------------------------------------------------
+def md_table(header, rows):
+    out = "| " + " | ".join(header) + " |\n|" + "---|" + "---:|" * (len(header) - 1) + "\n"
+    out += "\n".join("| " + " | ".join(r) + " |" for r in rows)
+    return out.replace("$", "\\$")
+
+
+def fmt_x(v):
+    return "—" if v is None else f"{v:.2f}x"
+
+
+with ret:
+    st.caption(T("ret_intro"))
+    if model in ("Rental", "BRRR"):
+        rows = (rental_returns(result, price) if model == "Rental"
+                else brrr_returns(result, hm_rate / 100))
+        infl = result["inflation"]
+        hdr = [T("ret_year"), T("cf_cash_flow"), T("ret_real", x=pct_txt(infl)), T("ret_value"),
+               T("ret_balance"), T("ret_equity"), T("cf_noi"), T("cf_debt_service"),
+               T("ret_cover")]
+        body = [[str(r["year"]), money(r["cash_flow"]), money(r["real"]), money(r["value"]),
+                 money(r["balance"]), money(r["equity"]),
+                 "—" if r["noi"] is None else money(r["noi"]),
+                 "—" if r["debt"] is None else money(r["debt"]), fmt_x(r["cover"])]
+                for r in rows]
+        tot_cf, tot_real = sum(r["cash_flow"] for r in rows), sum(r["real"] for r in rows)
+        body.append([f"**{T('ret_total')}**", f"**{money(tot_cf)}**", f"**{money(tot_real)}**",
+                     "", "", "", "", "", ""])
+        st.markdown("#### " + T("ret_by_year"))
+        st.markdown(md_table(hdr, body))
+        st.caption(T("ret_by_year_note"))
+        a, b = st.columns(2)
+        with a:
+            st.markdown("#### " + T("ret_exit"))
+            if model == "Rental":
+                last = result["cash_flow_table"][-1]
+                sp, sc, bal = last["sale_price"], last["selling_cost"], last["loan_balance"]
+                yrs = exit_year
+                grow_from = price
+            else:
+                sp, bal = result["sale_price"], result["remaining_balance"]
+                sc = sp - result["net_sale_proceeds"] - bal
+                yrs = exit_year - refi_month / 12
+                grow_from = arv
+            st.markdown(md_table(["", ""], [
+                [T("ret_grow_from"), money(grow_from)],
+                [T("ret_appr"), pct_txt(result["appreciation"])],
+                [T("ret_years_grow"), f"{yrs:g}"],
+                [f"**{T('ret_sale_price')}**", f"**{money(sp)}**"],
+                [T("ret_sell_costs"), money(-sc)],
+                [T("ret_payoff"), money(-bal)],
+                [f"**{T('ret_net_sale')}**", f"**{money(sp - sc - bal)}**"]]))
+            st.caption(T("ret_exit_note"))
+        with b:
+            st.markdown("#### " + T("ret_returns"))
+            st.markdown(md_table(["", T("ret_nominal"), T("ret_today")], [
+                [T("ret_irr"), f"{result['irr']:.2%}", f"{result['real_irr']:.2%}"],
+                [T("ret_profit"), money(tot_cf), money(tot_real)]]))
+            st.caption(T("ret_returns_note", x=pct_txt(infl)))
+    else:
+        r = result
+        st.markdown("#### " + T("ret_flip_title"))
+        st.markdown(md_table(["", ""], [
+            [T("ret_sale_price"), money(arv)],
+            [T("ret_f_price"), money(-price)], [T("b_repairs"), money(-rehab)],
+            [T("ret_f_closing"), money(-r["closing_costs"])],
+            [T("ret_f_points"), money(-r["hm_points"])],
+            [T("ret_f_interest", n=hold), money(-r["hm_interest"])],
+            [T("ret_f_holding", n=hold), money(-r["total_holding"])],
+            [T("ret_sell_costs"), money(-r["selling_cost"])],
+            [f"**{T('ret_profit')}**", f"**{money(r['net_profit'])}**"],
+            [T("ret_f_margin"), f"{r['profit_margin']:.2%}"],
+            [T("ret_f_cash"), money(r["cash_invested"])],
+            [T("ret_f_roi"), f"{r['roi_on_cash']:.2%}"],
+            [T("ret_f_annual", n=hold), f"{r['annualized_roi']:.2%}"]]))
+        st.caption(T("ret_flip_note"))
+
+with sch:
+    if model == "Rental":
+        months = rental_schedule(result)
+        st.caption(T("sch_rental", x=money(result["loan_amount"]),
+                     r=pct_txt(result["rate_used"]), n=exit_year))
+    elif model == "BRRR":
+        months = brrr_schedule(result, hm_rate / 100)
+        st.caption(T("sch_brrr", x=money(result["hm_loan"]), r=pct_txt(hm_rate / 100),
+                     m=refi_month, y=money(result["refi_loan"]),
+                     q=pct_txt(result["rate_used"]), n=exit_year))
+    else:
+        months = flip_schedule(result, hm_rate / 100, hold)
+        st.caption(T("sch_flip", x=money(result["hm_loan"]), r=pct_txt(hm_rate / 100), n=hold))
+    if model in ("Rental", "BRRR"):
+        st.markdown("#### " + T("sch_by_year"))
+        sell_y = exit_year
+        body = [[(f"**{y['year']}** ←" if y["year"] == sell_y else str(y["year"])),
+                 money(y["payment"]), money(y["interest"]), money(y["principal"]),
+                 money(y["balance"])] for y in by_year(months)]
+        st.markdown(md_table([T("ret_year"), T("sch_paid"), T("sch_interest"),
+                              T("sch_principal"), T("sch_balance")], body))
+        st.caption(T("sch_sell_note", n=sell_y))
+    st.markdown("#### " + T("sch_by_month"))
+    phase = {"loan": "", "short": T("sch_short"), "new": T("sch_new")}
+    df = pd.DataFrame({
+        T("sch_month"): [s["month"] for s in months],
+        T("sch_loan"): [phase[s["phase"]] for s in months],
+        T("sch_paid"): [money2(s["payment"]) for s in months],
+        T("sch_interest"): [money2(s["interest"]) for s in months],
+        T("sch_principal"): [money2(s["principal"]) for s in months],
+        T("sch_balance"): [money2(s["balance"]) for s in months]})
+    if model == "Rental":
+        df = df.drop(columns=[T("sch_loan")])
+    st.dataframe(df, hide_index=True, use_container_width=True, height=420)
+
+# ---------------------------------------------------------------------------
 # Closing costs in the Closing Disclosure layout (Dec 1, 2026)
 # ---------------------------------------------------------------------------
 def cd_label(l):
@@ -1064,7 +1181,8 @@ with cdt:
                           fees_typed, ins_yr, tax_yr, escrow=True, close=close_day,
                           title_total=title_in)
         last = result["cash_flow_table"][-1]
-        sale = sale_cd(state, location, last["sale_price"], commission, last["loan_balance"])
+        sale = sale_cd(state, location, last["sale_price"], commission, last["loan_balance"],
+                       exit_year, result["inflation"])
         with a:
             show_buy_cd(buy, T("cd_purchase"), result["closing_costs"] + result["points_cost"]
                         + (fees_typed or 0))
@@ -1084,7 +1202,8 @@ with cdt:
                             opt.get("points", 0), fees_typed, tax_yr=result["tax_after_refi_yr"],
                             ins_yr=ins_yr, escrow=True, close=refi_day, title_total=title_in,
                             ins_renewal_month=close_day.month)
-        sale = sale_cd(state, location, result["sale_price"], commission,
+        sale = sale_cd(state, location, result["sale_price"], commission, years=exit_year,
+                       inflation=result["inflation"], payoff=
                        result["remaining_balance"])
         with a:
             show_buy_cd(buy, T("cd_purchase_st"), result["closing_costs"])
@@ -1098,7 +1217,8 @@ with cdt:
     else:
         buy = purchase_cd(state, location, price, result["hm_loan"], hm_rate / 100, points,
                           None, ins_yr, tax_yr, escrow=False, close=close_day, short_term=True)
-        sale = sale_cd(state, location, arv, commission, result["hm_loan"])
+        sale = sale_cd(state, location, arv, commission, result["hm_loan"], hold / 12,
+                       result["inflation"])
         with a:
             show_buy_cd(buy, T("cd_purchase_st"), result["closing_costs"] + result["hm_points"])
         with b:

@@ -486,18 +486,95 @@ TEXT = {
                   "Дахин санхүүжилтийн дараах үл хөдлөх эд хөрөнгийн албан татвар: жилд {x}, "
                   "засварын дараах үнэ цэнээр."),
     "k_sale_only": ('Cash flow is negative every year for all {n} years: the rent does not cover the costs. So all the profit comes from selling the property. If prices rise less than assumed, the profit shrinks or turns into a loss.',
-        '{n} жилийн турш жил бүр мөнгөн урсгал сөрөг байна: түрээсийн орлого зардлаа нөхөхгүй. Иймд ашиг бүхэлдээ байраа зарахаас бүрдэнэ. Байрны үнэ тооцоолсноос бага өсвөл ашиг багасна, эсвэл алдагдал гарна.'),
+        '{n} жилийн турш жил бүр мөнгөн гүйлгээ сөрөг байна: түрээсийн орлого зардлаа нөхөхгүй. Иймд ашиг бүхэлдээ байраа зарахаас бүрдэнэ. Байрны үнэ тооцоолсноос бага өсвөл ашиг багасна, эсвэл алдагдал гарна.'),
     "k_split_title": ("Where the profit comes from", "Ашиг хэрхэн бүрдэх вэ"),
-    "k_split_cf": ("Yearly cash flow, all years added up", "Жил бүрийн мөнгөн урсгалын нийлбэр"),
+    "k_split_cf": ("Yearly cash flow, all years added up", "Жил бүрийн мөнгөн гүйлгээний нийлбэр"),
     "k_split_sale": ("Cash back at the refinance + money from the sale - the cash you put in",
                      "Дахин санхүүжилтээр буцааж авсан мөнгө + байр зарж авах мөнгө - таны оруулсан мөнгө"),
     "k_split_sale_rental": ("Money from the sale - the cash you put in",
                             "Байр зарж авах мөнгө - таны оруулсан мөнгө"),
     "k_split_total": ("Total profit", "Нийт ашиг"),
     "k_split": ('Where the profit comes from: total yearly cash flow {cf} + (refinance cash and sale proceeds minus the cash you put in) {sale} = total profit {total}.',
-        'Ашиг хэрхэн бүрдэх вэ: жил бүрийн мөнгөн урсгалын нийлбэр {cf} + (дахин санхүүжилтээр буцааж авсан мөнгө ба байр зарж авах мөнгөнөөс таны оруулсан мөнгийг хассан дүн) {sale} = нийт ашиг {total}.'),
+        'Ашиг хэрхэн бүрдэх вэ: жил бүрийн мөнгөн гүйлгээний нийлбэр {cf} + (дахин санхүүжилтээр буцааж авсан мөнгө ба байр зарж авах мөнгөнөөс таны оруулсан мөнгийг хассан дүн) {sale} = нийт ашиг {total}.'),
     "k_split_rental": ('Where the profit comes from: total yearly cash flow {cf} + (sale proceeds minus the cash you put in) {sale} = total profit {total}.',
-        'Ашиг хэрхэн бүрдэх вэ: жил бүрийн мөнгөн урсгалын нийлбэр {cf} + (байр зарж авах мөнгөнөөс таны оруулсан мөнгийг хассан дүн) {sale} = нийт ашиг {total}.'),
+        'Ашиг хэрхэн бүрдэх вэ: жил бүрийн мөнгөн гүйлгээний нийлбэр {cf} + (байр зарж авах мөнгөнөөс таны оруулсан мөнгийг хассан дүн) {sale} = нийт ашиг {total}.'),
+    # --- Return analysis and loan schedule tabs (Dec 4, 2026) ---
+    "tab_ret": ("Return analysis", "Өгөөжийн шинжилгээ"),
+    "tab_sch": ("Loan schedule", "Зээлийн эргэн төлөлтийн хуваарь"),
+    "ret_intro": ("Year by year: what you receive, what the property is worth, what you still owe, "
+                  "and how the sale and the return come out. Same numbers as the results above.",
+                  "Жил бүрээр: таны авах мөнгө, байрны үнэ цэнэ, зээлийн үлдэгдэл, байраа зарах үеийн "
+                  "дүн болон өгөөж. Дээрх үр дүнтэй ижил тоо."),
+    "ret_by_year": ("Year by year", "Жил бүрээр"),
+    "ret_year": ("Year", "Жил"),
+    "ret_real": ("In today's dollars ({x} inflation)", "Өнөөгийн үнээр (инфляц {x})"),
+    "ret_value": ("Property value", "Байрны үнэ цэнэ"),
+    "ret_balance": ("Loan balance", "Зээлийн үлдэгдэл"),
+    "ret_equity": ("Equity", "Өөрийн хөрөнгө"),
+    "ret_cover": ("Rent left ÷ loan payments", "Зардлын дараах орлого ÷ зээлийн төлбөр"),
+    "ret_total": ("Total", "Нийт"),
+    "ret_by_year_note": ("Year 0 is the cash you put in. The last year's cash flow includes the money "
+                         "from the sale (for BRRR, year 1 also includes the cash back at the refinance). "
+                         "Equity = property value - loan balance. For BRRR, year 1 includes the empty repair "
+                         "months, so its rent-left ratio is low.",
+                         "0 дэх жил нь таны оруулсан мөнгө. Сүүлийн жилийн мөнгөн гүйлгээнд байр зарж "
+                         "авах мөнгө орсон (BRRR-д 1 дэх жилд дахин санхүүжилтээр буцааж авсан мөнгө мөн "
+                         "орсон). Өөрийн хөрөнгө = байрны үнэ цэнэ - зээлийн үлдэгдэл. BRRR-д 1 дэх жилд "
+                         "засварын хугацааны түрээсгүй саруудыг оруулсан тул харьцаа бага гарна."),
+    "ret_exit": ("The sale", "Байр зарах"),
+    "ret_grow_from": ("Value it grows from", "Өсөлтийн суурь үнэ цэнэ"),
+    "ret_appr": ("Value growth per year", "Жилийн үнийн өсөлт"),
+    "ret_years_grow": ("Years it grows", "Өсөх жил"),
+    "ret_sale_price": ("Sale price", "Зарах үнэ"),
+    "ret_sell_costs": ("Selling costs (line items)", "Зарах үеийн зардал (мөр бүрээр)"),
+    "ret_payoff": ("Loan payoff", "Зээлийн үлдэгдлийг хаах"),
+    "ret_net_sale": ("Cash from the sale", "Байр зарж авах мөнгө"),
+    "ret_exit_note": ("Selling costs are the same lines as the Closing costs tab: commission and "
+                      "transfer tax grow with the sale price, flat fees grow with inflation.",
+                      "Зарах үеийн зардал нь Зээл олгохтой холбоотой зардал хэсгийн мөрүүдтэй ижил: "
+                      "агентын шимтгэл, transfer tax зарах үнээс хамаарч, тогтмол хураамж инфляцаар өснө."),
+    "ret_returns": ("Returns", "Өгөөж"),
+    "ret_nominal": ("As paid", "Бодит төлсөн дүнгээр"),
+    "ret_today": ("In today's dollars", "Өнөөгийн үнээр"),
+    "ret_irr": ("Yearly return", "Жилийн өгөөж"),
+    "ret_profit": ("Total profit", "Нийт ашиг"),
+    "ret_returns_note": ("'In today's dollars' takes out {x} inflation a year, so you can compare it "
+                         "with money today.",
+                         "'Өнөөгийн үнээр' нь жилд {x} инфляцыг хассан дүн тул өнөөдрийн мөнгөтэй "
+                         "харьцуулж болно."),
+    "ret_flip_title": ("Profit from the flip", "Засаж зарах ашиг"),
+    "ret_f_price": ("Purchase price", "Худалдан авах үнэ"),
+    "ret_f_closing": ("Buying closing costs", "Зээл олгохтой холбоотой зардал"),
+    "ret_f_points": ("Short-term loan points", "Богино хугацааны зээлийн шимтгэл"),
+    "ret_f_interest": ("Short-term loan interest ({n} months)", "Богино хугацааны зээлийн хүү ({n} сар)"),
+    "ret_f_holding": ("Holding costs ({n} months)", "Эзэмших хугацааны зардал ({n} сар)"),
+    "ret_f_margin": ("Profit as % of sale price", "Ашиг, зарах үнийн %"),
+    "ret_f_cash": ("Cash you put in", "Таны оруулсан мөнгө"),
+    "ret_f_roi": ("Return on your cash", "Оруулсан мөнгөний өгөөж"),
+    "ret_f_annual": ("As a yearly rate ({n}-month flip)", "Жилийн хувиар ({n} сарын төсөл)"),
+    "ret_flip_note": ("A flip lasts months, so inflation is not taken out.",
+                      "Засаж зарах төсөл хэдэн сар үргэлжлэх тул инфляцыг хасаагүй."),
+    "sch_rental": ("Loan {x} at {r}, 30 years. You sell in year {n}; the balance then is paid off "
+                   "from the sale.",
+                   "Зээл {x}, хүү {r}, 30 жил. Та {n} дэх жилд зарна; тэр үеийн зээлийн үлдэгдлийг "
+                   "зарсан мөнгөөр хаана."),
+    "sch_brrr": ("Short-term loan {x} at {r}, interest only, until month {m}. Then the new loan {y} "
+                 "at {q}, 30 years, pays it off. You sell in year {n}.",
+                 "Богино хугацааны зээл {x}, хүү {r}, зөвхөн хүү төлнө, {m} дэх сар хүртэл. Дараа нь "
+                 "шинэ зээл {y}, хүү {q}, 30 жил, түүнийг хаана. Та {n} дэх жилд зарна."),
+    "sch_flip": ("Short-term loan {x} at {r}, interest only for {n} months, paid off from the sale.",
+                 "Богино хугацааны зээл {x}, хүү {r}, {n} сар зөвхөн хүү төлж, зарсан мөнгөөр хаана."),
+    "sch_by_year": ("By year", "Жилээр"),
+    "sch_by_month": ("Month by month", "Сар бүрээр"),
+    "sch_month": ("Month", "Сар"),
+    "sch_loan": ("Loan", "Зээл"),
+    "sch_short": ("Short-term", "Богино хугацааны"),
+    "sch_new": ("New loan", "Шинэ зээл"),
+    "sch_paid": ("Payment", "Төлбөр"),
+    "sch_interest": ("Interest", "Хүү"),
+    "sch_principal": ("Principal", "Үндсэн зээл"),
+    "sch_balance": ("Balance", "Үлдэгдэл"),
+    "sch_sell_note": ("← the year you sell (year {n}).", "← таны зарах жил ({n} дэх жил)."),
     "tab_cd": ("Closing costs", "Зээл олгохтой холбоотой зардал"),
     "cd_intro": ("Estimated closing costs, line by line, in the Closing Disclosure layout. "
                  "Most investment-property loans are business-purpose loans, so lenders give a "
@@ -619,7 +696,7 @@ TEXT = {
                            "of next month; they are already in the cash flow. Escrow is your own "
                            "money the lender holds to pay future tax and insurance bills.",
                            "Урьдчилан төлөх төлбөр нь эхний жилийн даатгал болон дараа сарын 1-ний "
-                           "хүртэлх хүү бөгөөд мөнгөн урсгалд аль хэдийн орсон. Эскроу нь ирээдүйн "
+                           "хүртэлх хүү бөгөөд мөнгөн гүйлгээд аль хэдийн орсон. Эскроу нь ирээдүйн "
                            "татвар, даатгалын төлбөрт зээлдүүлэгчийн хадгалах таны өөрийн мөнгө."),
     "cd_escrow_note": ("Escrow uses the aggregate method with a 2-month cushion (RESPA, Reg X "
                        "12 CFR 1024.17).",
