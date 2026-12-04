@@ -1082,7 +1082,8 @@ with cdt:
         refi_day = close_day.replace(year=y, month=m, day=min(close_day.day, 28))
         refi = refinance_cd(state, location, arv, result["refi_loan"], post_rate / 100,
                             opt.get("points", 0), fees_typed, tax_yr=result["tax_after_refi_yr"],
-                            ins_yr=ins_yr, escrow=True, close=refi_day, title_total=title_in)
+                            ins_yr=ins_yr, escrow=True, close=refi_day, title_total=title_in,
+                            ins_renewal_month=close_day.month)
         sale = sale_cd(state, location, result["sale_price"], commission,
                        result["remaining_balance"])
         with a:

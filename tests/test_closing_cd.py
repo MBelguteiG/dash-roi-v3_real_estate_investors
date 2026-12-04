@@ -86,3 +86,15 @@ def test_title_quote_replaces_section_c():
                      tax_yr=5305.20, close=date(2024, 11, 18), title_total=3500)
     assert amounts(cd, "C") == {"cd_title_total": 3500}
     assert cd["closing_costs"] == pytest.approx(1690 + 799.56 + 3500 + 214 + 550)
+
+
+def test_refinance_escrow_uses_the_policy_renewal_month():
+    # bought Dec 4, 2026 (insurance starts then), refinanced Jun 4, 2027
+    r = refinance_cd("Illinois", "Other Illinois", 325000, 243750, .078, tax_yr=6825,
+                     ins_yr=1700, close=date(2027, 6, 4), ins_renewal_month=12)
+    e = r["escrow"]
+    # first payment Aug 1, 2027; tax paid Feb and Jul, insurance renews in Dec (month 5)
+    # insurance: 4 deposits (Aug-Nov) before the $1,700 bill + 2-month cushion -> 9 months
+    assert (e["ins_months"], e["ins"]) == (9, 1275.03)
+    assert (e["tax_months"], e["tax"]) == (2, 1137.50)
+    assert e["adjustment"] == -852.09 and r["totals"]["G"] == 1560.44

@@ -158,13 +158,15 @@ def _need(items, cushion=2):
     return round(max(0.0, dep * cushion - low), 2)
 
 
-def initial_escrow(close, tax_yr, ins_yr, tax_months):
+def initial_escrow(close, tax_yr, ins_yr, tax_months, ins_renewal_month=None):
     """Months of tax, months of insurance and the aggregate adjustment."""
     fp = first_payment(close)
     idx = lambda cal_m: (cal_m - fp.month) % 12 + 1        # payment month 1..12
     tax_m, ins_m = round(tax_yr / 12, 2), round(ins_yr / 12, 2)
     tax = (tax_m, {idx(tax_months[0]): tax_m * 6, idx(tax_months[1]): tax_m * 6})
-    ins = (ins_m, {idx(close.month): ins_m * 12})           # renewal: closing month
+    # the policy renews in the month it started: the purchase month (for a
+    # refinance that is not the refinance month)
+    ins = (ins_m, {idx(ins_renewal_month or close.month): ins_m * 12})
     t, i, both = _need([tax]), _need([ins]), _need([tax, ins])
     return dict(tax_monthly=tax_m, ins_monthly=ins_m,
                 tax_months=round(t / tax_m) if tax_m else 0,
@@ -258,7 +260,8 @@ def purchase_cd(state, location, price, loan, rate, points_pct=0.0, lender_fees=
 
 
 def refinance_cd(state, location, value, loan, rate, points_pct=0.0, lender_fees=None,
-                 tax_yr=0.0, ins_yr=0.0, escrow=True, close=None, title_total=None):
+                 tax_yr=0.0, ins_yr=0.0, escrow=True, close=None, title_total=None,
+                 ins_renewal_month=None):
     """Borrower's side of a refinance (no sale, no transfer tax)."""
     f = FEES[state]
     close = close or date.today()
@@ -289,7 +292,7 @@ def refinance_cd(state, location, value, loan, rate, points_pct=0.0, lender_fees
     S["F"].append(_line("cd_prepaid_int", per_day * days, per_day=per_day, days=days))
     esc = None
     if escrow:
-        esc = initial_escrow(close, tax_yr, ins_yr, f["tax_months"])
+        esc = initial_escrow(close, tax_yr, ins_yr, f["tax_months"], ins_renewal_month)
         S["G"] += [_line("cd_esc_ins", esc["ins"], months=esc["ins_months"], monthly=esc["ins_monthly"]),
                    _line("cd_esc_tax", esc["tax"], months=esc["tax_months"], monthly=esc["tax_monthly"]),
                    _line("cd_esc_adj", esc["adjustment"])]
