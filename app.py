@@ -1076,13 +1076,18 @@ with cdt:
         tax_buy = tax_yr * price / arv if result.get("tax_reassessed") else tax_yr
         buy = purchase_cd(state, location, price, result["hm_loan"], hm_rate / 100, st_pts,
                           None, ins_yr, tax_buy, escrow=False, close=close_day, short_term=True)
+        # the refinance closes {refi_month} months after the purchase
+        m = close_day.month - 1 + refi_month
+        y, m = close_day.year + m // 12, m % 12 + 1
+        refi_day = close_day.replace(year=y, month=m, day=min(close_day.day, 28))
         refi = refinance_cd(state, location, arv, result["refi_loan"], post_rate / 100,
                             opt.get("points", 0), fees_typed, tax_yr=result["tax_after_refi_yr"],
-                            ins_yr=ins_yr, escrow=True, close=close_day, title_total=title_in)
+                            ins_yr=ins_yr, escrow=True, close=refi_day, title_total=title_in)
         sale = sale_cd(state, location, result["sale_price"], commission,
                        result["remaining_balance"])
         with a:
             show_buy_cd(buy, T("cd_purchase_st"), result["closing_costs"])
+            st.caption(T("cd_refi_date", d=refi_day.strftime("%m/%d/%Y")))
             show_buy_cd(refi, T("cd_refi", m=refi_month, o=mn_ord(refi_month)),
                         result["refi_cost"] + result["points_cost"])
         with b:

@@ -534,6 +534,15 @@ TEXT = {
     "cd_title_total": ("Title & settlement fees (your quote)",
                        "Үл хөдлөх хөрөнгийн гэрчилгээний даатгал, хэлцэл баталгаажуулах шимтгэл (таны авсан үнийн санал)"),
     "cd_sample": ("sample {x}", "жишээ {x}"),
+    "cd_refi_date": ("Refinance closing date: {d} (the closing date plus the months to refinance).",
+                     "Дахин санхүүжилтийн хэлцэл хаах огноо: {d} (хэлцэл хаах огноо дээр дахин "
+                     "санхүүжүүлэх хүртэлх сарыг нэмсэн)."),
+    "h_cd_close": ("The purchase closing date. It changes only the cash due at closing that is not a cost "
+                   "(prepaid interest and the escrow deposit) and the tax proration. The closing costs "
+                   "themselves do not depend on the date.",
+                   "Худалдан авалтын хэлцэл хаах огноо. Энэ нь зөвхөн хэлцэл хаах үед төлөх, зардал биш "
+                   "мөнгө (урьдчилан төлөх хүү, эскроу дансны анхны төлбөр) болон татварын хуваарилалтыг "
+                   "өөрчилнө. Зээл олгохтой холбоотой зардал огнооноос хамаарахгүй."),
     "cd_loc_other": ("Other city", "Бусад хот"),
     "cd_commission_in": ("Agent commission %", "Агентын шимтгэл %"),
     "h_cd_commission": ("Total paid to both agents when you sell. National average about 5.5% "
@@ -541,9 +550,6 @@ TEXT = {
                         "Зарах үед хоёр агентад төлөх нийт шимтгэл. Улсын дундаж ойролцоогоор 5.5% "
                         "(2026); хөрөнгө оруулагчид ихэвчлэн 4%-5% болгож тохиролцдог."),
     "cd_close": ("Closing date", "Хэлцэл хаах огноо"),
-    "h_cd_close": ("Sets prepaid interest, the escrow deposit and the tax proration.",
-                   "Урьдчилан төлөх хүү, эскроу дансны анхны төлбөр, татварын хуваарилалтыг (proration) "
-                   "тодорхойлно."),
     "cd_st_points": ("Short-term loan points %", "Богино хугацааны зээлийн шимтгэл %"),
     "h_cd_st_points": ("Hard-money lenders usually charge 1%-3% of the loan up front.",
                        "Богино хугацааны зээлдүүлэгчид ихэвчлэн зээлийн 1%-3%-ийг урьдчилан авдаг."),
