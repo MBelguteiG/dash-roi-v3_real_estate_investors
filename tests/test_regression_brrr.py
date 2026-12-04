@@ -1,8 +1,11 @@
 import pytest
-from engine.analyze import analyze_deal
+from functools import partial
+from engine.analyze import analyze_deal as _analyze_deal
+# flat % closing costs: results checked before the Dec 4, 2026 line-item change
+analyze_deal = partial(_analyze_deal, cd_costs=False)
 
 B01 = dict(model="BRRR", refi_closing=False,  # before refi closing costs (Nov 19)
-           state="Illinois", tax_reassess=False,  # tax on price (before Dec 1)
+           state="Illinois", tax_reassess=False, cd_costs=False,  # tax on price (before Dec 1)
             tax_growth_override=0.03,  # tax growth before Nov 29
            property_type="SFH",
            scenario="Base", price=250000, rehab=45000, base_rent=2400,
@@ -15,7 +18,7 @@ CASES = {
     # B-08 was run in v2 with refi LTV at 65% (inferred from its recorded figures)
     "B-08": {**B01, "refi_ltv": 0.65},
     "B-03": dict(model="BRRR", refi_closing=False,  # before refi closing costs (Nov 19)
-           state="California", tax_reassess=False,  # tax on price (before Dec 1)
+           state="California", tax_reassess=False, cd_costs=False,  # tax on price (before Dec 1)
             tax_growth_override=0.02,  # tax growth before Nov 29
            property_type="SFH",
                  scenario="Base", price=450000, rehab=60000, base_rent=3200,
@@ -25,7 +28,7 @@ CASES = {
 
         # B-04: rent 2300 inferred from v2's recorded IRR of 36.69%
     "B-04-650": dict(model="BRRR", refi_closing=False,  # before refi closing costs (Nov 19)
-           state="California", tax_reassess=False,  # tax on price (before Dec 1)
+           state="California", tax_reassess=False, cd_costs=False,  # tax on price (before Dec 1)
             tax_growth_override=0.02,  # tax growth before Nov 29
            property_type="SFH",
                 scenario="Base", price=400000, rehab=60000, base_rent=2300,

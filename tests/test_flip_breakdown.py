@@ -6,7 +6,10 @@ down 50,000 + closing 3.75% 7,500 + fee 1,500 + repairs 40,000 + interest
 -> cash in 114,700 (selling costs left out). Sale: 320,000 - 7% 22,400 - 150,000
 = 147,600 back; profit 147,600 - 114,700 = 32,900; 32,900 / 114,700 = 28.68%."""
 import pytest
-from engine.analyze import analyze_deal
+from functools import partial
+from engine.analyze import analyze_deal as _analyze_deal
+# flat % closing costs: results checked before the Dec 4, 2026 line-item change
+analyze_deal = partial(_analyze_deal, cd_costs=False)
 
 DEAL = dict(model="Flip", state="Illinois", property_type="Townhouse", scenario="Base",
             price=200000, rehab=40000, arv=320000, hm_ltv=0.75, hm_rate=0.12,

@@ -5,7 +5,10 @@ maintenance 9% 2,700; management 8% 2,400 -> NOI 12,920; loan 18,154.93;
 repairs 7% 2,100 -> -7,334.93. Sale 280,000 x 1.02^4 = 303,081 - 8% 24,246.48
 - balance 214,129.10 = 64,705.43."""
 import pytest
-from engine.analyze import analyze_deal
+from functools import partial
+from engine.analyze import analyze_deal as _analyze_deal
+# flat % closing costs: results checked before the Dec 4, 2026 line-item change
+analyze_deal = partial(_analyze_deal, cd_costs=False)
 
 R = analyze_deal(model="Rental", state="Illinois", property_type="Townhouse",
                  scenario="Conservative", price=280000, down_pct=0.20, annual_rate=0.079,

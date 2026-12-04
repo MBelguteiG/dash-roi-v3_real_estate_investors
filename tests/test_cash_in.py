@@ -1,7 +1,10 @@
 """Rental 'cash you put in' = down payment + closing costs + repairs + points
 (hand-checked: IL condo $240,000, 25% down, closing 3.75%, 3 points on $180,000)."""
 import pytest
-from engine.analyze import analyze_deal
+from functools import partial
+from engine.analyze import analyze_deal as _analyze_deal
+# flat % closing costs: results checked before the Dec 4, 2026 line-item change
+analyze_deal = partial(_analyze_deal, cd_costs=False)
 
 DEAL = dict(model="Rental", state="Illinois", property_type="Condo", scenario="Base",
             price=240000, down_pct=0.25, annual_rate=0.078, rehab=0, base_rent=2400,

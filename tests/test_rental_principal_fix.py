@@ -5,7 +5,10 @@ $180,000 at 7.8% x 12; sale = 240,000 x (1+appr)^7, less selling costs and the
 month-84 balance = $105,550.84; IRR by scipy brentq -> 4.6834%.
 Year 1: -2,173 / 69,000 = -3.15%."""
 import pytest
-from engine.analyze import analyze_deal
+from functools import partial
+from engine.analyze import analyze_deal as _analyze_deal
+# flat % closing costs: results checked before the Dec 4, 2026 line-item change
+analyze_deal = partial(_analyze_deal, cd_costs=False)
 
 DEAL = dict(model="Rental", state="Illinois", tax_growth_override=0.03,  # tax growth before Nov 29
            property_type="Condo", scenario="Base",

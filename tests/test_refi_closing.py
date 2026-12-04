@@ -4,9 +4,12 @@ Base 4.5%, Aggressive 3%. Paid out of the cash at the refinance.
 BDash's IL townhouse deal. The Base IRR 7.3789% was hand-checked with scipy
 brentq on the unchanged monthly stream minus $10,968.75 in month 6."""
 import pytest
-from engine.analyze import analyze_deal
+from functools import partial
+from engine.analyze import analyze_deal as _analyze_deal
+# flat % closing costs: results checked before the Dec 4, 2026 line-item change
+analyze_deal = partial(_analyze_deal, cd_costs=False)
 
-DEAL = dict(model="BRRR", state="Illinois", tax_reassess=False,  # tax on price (before Dec 1)
+DEAL = dict(model="BRRR", state="Illinois", tax_reassess=False, cd_costs=False,  # tax on price (before Dec 1)
             tax_growth_override=0.03,  # tax growth before Nov 29
            property_type="Townhouse", scenario="Base",
             price=240000, rehab=25000, arv=325000, base_rent=2800, exit_year=5,

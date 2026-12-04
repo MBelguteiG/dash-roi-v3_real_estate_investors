@@ -127,6 +127,24 @@ def max_price_all_cash_out(inputs):
     costs = refi_amt * ((a["Refi Closing Cost"] if refi_closing else 0.0)
                         + inputs.get("points", 0.0) / 100)
     price = (refi_amt - costs - inputs["rehab"]) / (1 + closing_pct)
+    # Line-item closing costs (Dec 4, 2026): the costs depend on the price, so
+    # repeat until the price settles (a few rounds).
+    if inputs.get("cd_costs", True) and not inputs.get("rent_during_rehab", False):
+        from engine.closing import buy_costs, refi_costs
+        st, loc = inputs["state"], inputs.get("location")
+        rc = refi_costs(st, loc, inputs["arv"], refi_amt, inputs["post_refi_rate"],
+                        inputs.get("lender_fees"), inputs.get("title_total")) if refi_closing else 0.0
+        fixed = refi_amt - rc - refi_amt * inputs.get("points", 0.0) / 100 - inputs["rehab"]
+        for _ in range(100):
+            if price <= 0:
+                break
+            cc = buy_costs(st, loc, price, price * inputs["hm_ltv"], inputs["hm_rate"],
+                           inputs.get("st_points", 2.0), None, None, short_term=True)
+            new = fixed - cc
+            if abs(new - price) < 1e-6:
+                price = new
+                break
+            price = new
     if price <= 0:
         return _no_solution()
     return {"status": "SOLVED", "price": price,

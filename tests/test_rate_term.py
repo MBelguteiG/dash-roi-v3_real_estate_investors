@@ -1,5 +1,8 @@
 import pytest
-from engine.analyze import analyze_deal
+from functools import partial
+from engine.analyze import analyze_deal as _analyze_deal
+# flat % closing costs: results checked before the Dec 4, 2026 line-item change
+analyze_deal = partial(_analyze_deal, cd_costs=False)
 from engine.brrr import rate_term_ltv
 from tests.test_regression_brrr import B01
 

@@ -4,9 +4,12 @@ Months 1-6: interest 192,000 x 1% x 6 = 11,520; tax 5,040/12 + insurance
 1,900/12 + HOA 200 = 778.33/mo x 6 = 4,670. Refi: 243,750 - 192,000 - 6% (14,625)
 = 37,125 back; 82,000 - 37,125 = 44,875 still in."""
 import pytest
-from engine.analyze import analyze_deal
+from functools import partial
+from engine.analyze import analyze_deal as _analyze_deal
+# flat % closing costs: results checked before the Dec 4, 2026 line-item change
+analyze_deal = partial(_analyze_deal, cd_costs=False)
 
-DEAL = dict(model="BRRR", state="Illinois", tax_reassess=False,  # tax on price (before Dec 1)
+DEAL = dict(model="BRRR", state="Illinois", tax_reassess=False, cd_costs=False,  # tax on price (before Dec 1)
             property_type="Townhouse",
             scenario="Conservative", price=240000, rehab=25000, arv=325000,
             base_rent=2800, exit_year=5, target_irr=0.10, hm_ltv=0.80, hm_rate=0.12,

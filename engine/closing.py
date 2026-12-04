@@ -329,3 +329,31 @@ def _finish(S, extra, title_total=None):
     costs = round(sum(tot[s] for s in "ABCEH"), 2)
     return dict(sections=S, totals=tot, closing_costs=costs,
                 cash_items=round(tot["F"] + tot["G"], 2), **extra)
+
+
+# ----------------------------------------------------------------------------
+# Line-item costs that drive the results (Dec 4, 2026)
+# Closing costs only (A+B+C+E+H): prepaids and escrow are not costs, and
+# points are added separately by each engine, so they are left out here.
+# ----------------------------------------------------------------------------
+def default_location(state):
+    return "Other Illinois" if state == "Illinois" else "Other California"
+
+
+def buy_costs(state, location, price, loan, rate, points_pct=0.0, lender_fees=None,
+              title_total=None, short_term=False):
+    cd = purchase_cd(state, location or default_location(state), price, loan, rate,
+                     points_pct, lender_fees, escrow=False, short_term=short_term,
+                     title_total=title_total)
+    return cd["closing_costs"]
+
+
+def refi_costs(state, location, value, loan, rate, lender_fees=None, title_total=None):
+    cd = refinance_cd(state, location or default_location(state), value, loan, rate,
+                      0.0, lender_fees, escrow=False, title_total=title_total)
+    return cd["closing_costs"]
+
+
+def sell_costs(state, location, sale_price, commission_pct=5.0, payoff=0.0):
+    return sale_cd(state, location or default_location(state), sale_price,
+                   commission_pct, payoff)["total"]

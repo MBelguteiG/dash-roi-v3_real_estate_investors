@@ -5,7 +5,7 @@ from engine.analyze import analyze_deal
 from engine.solvers import max_price_irr, max_price_dscr, max_price_all_cash_out
 from engine.verdict import approval_likelihood
 from engine.split import profit_split
-from engine.closing import (purchase_cd, refinance_cd, sale_cd, locations_for,
+from engine.closing import (purchase_cd, refinance_cd, sale_cd, locations_for, FEES,
                             LOCATIONS)
 from engine import agency
 import plotly.graph_objects as go
@@ -425,10 +425,28 @@ with st.container(border=True):
             format="%.2f", help=T("h_dscr_min"), key=K("dscr_min"))
         opt["dscr_min"] = dscr_min
         fees_in = h[5].number_input(
-            T("fees"), value=None, min_value=0.0, step=100.0, placeholder="$0",
+            T("fees"), value=None, min_value=0.0, step=100.0,
+            placeholder=T("cd_sample", x=money(FEES[state]["lender_fees"])),
             help=T("h_fees"), key=K("fees"))
         if fees_in is not None:
             opt["lender_fees"] = fees_in
+    # Closing-cost inputs (Dec 4, 2026): they drive the results, so they sit with
+    # the other inputs (the Closing costs tab shows every line).
+    g = st.columns([1, 1, 1, 1, 1, 1, 2])
+    opt["location"] = location
+    opt["commission_pct"] = g[0].number_input(
+        T("cd_commission_in"), min_value=0.0, max_value=10.0, value=5.0, step=0.5,
+        help=T("h_cd_commission"), key=K("commission"))
+    if model in ("Rental", "BRRR"):
+        title_in = g[1].number_input(
+            T("cd_title_in"), value=None, min_value=0.0, step=100.0,
+            placeholder=T("cd_title_ph"), help=T("h_cd_title_in"), key=K("title_total"))
+        if title_in is not None:
+            opt["title_total"] = title_in
+    if model == "BRRR":
+        opt["st_points"] = g[2].number_input(
+            T("cd_st_points"), min_value=0.0, max_value=5.0, value=2.0, step=0.5,
+            help=T("h_cd_st_points"), key=K("st_points"))
 
 
 
@@ -1009,7 +1027,6 @@ def show_buy_cd(cd, title, app_amount):
     st.markdown("#### " + title)
     st.markdown(cd_table(cd, "ABCEH"))
     st.markdown(f"**{T('cd_costs')}: {money2(cd['closing_costs'])}**".replace("$", "\\$"))
-    st.caption(T("cd_app_uses", x=money(app_amount)).replace("$", "\\$"))
     if cd["cash_items"]:
         with st.expander(T("cd_cash_items", x=money2(cd["cash_items"])).replace("$", "\\$")):
             st.markdown(cd_table(cd, "FG"))
@@ -1027,24 +1044,16 @@ def show_sale_cd(cd, title, app_amount):
     st.markdown("#### " + title)
     st.markdown(cd_table(cd, "EH"))
     st.markdown(f"**{T('cd_sale_costs')}: {money2(cd['total'])}**".replace("$", "\\$"))
-    st.caption(T("cd_app_uses_sale", x=money(app_amount)).replace("$", "\\$"))
 
 
 with cdt:
     st.caption(T("cd_intro"))
     st.warning(T("regz_estimate"))
     q = st.columns([1, 1, 1, 1, 1])
-    commission = q[0].number_input(T("cd_commission_in"), min_value=0.0, max_value=10.0,
-                                   value=5.0, step=0.5, help=T("h_cd_commission"),
-                                   key=K("commission"))
-    close_day = q[1].date_input(T("cd_close"), help=T("h_cd_close"), key=K("close_day"))
-    st_pts = None
-    if model == "BRRR":
-        st_pts = q[3].number_input(T("cd_st_points"), min_value=0.0, max_value=5.0, value=2.0,
-                                   step=0.5, help=T("h_cd_st_points"), key=K("st_points"))
-    title_in = q[2].number_input(T("cd_title_in"), value=None, min_value=0.0, step=100.0,
-                                 placeholder=T("cd_title_ph"), help=T("h_cd_title_in"),
-                                 key=K("title_total"))
+    close_day = q[0].date_input(T("cd_close"), help=T("h_cd_close"), key=K("close_day"))
+    commission = opt["commission_pct"]
+    st_pts = opt.get("st_points")
+    title_in = opt.get("title_total")
     ins_yr = result["insurance_monthly"] * 12
     tax_yr = result["tax_monthly"] * 12
     fees_typed = opt.get("lender_fees")

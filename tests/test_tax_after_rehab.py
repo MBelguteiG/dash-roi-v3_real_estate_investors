@@ -5,7 +5,10 @@ only for new construction / major rehabilitation (Rev. & Tax. Code 70),
 so CA is off unless the user ticks major_rehab. Hand-checked separately.
 """
 import pytest
-from engine.analyze import analyze_deal
+from functools import partial
+from engine.analyze import analyze_deal as _analyze_deal
+# flat % closing costs: results checked before the Dec 4, 2026 line-item change
+analyze_deal = partial(_analyze_deal, cd_costs=False)
 from engine.assumptions import get_assumptions
 
 D = dict(model="BRRR", state="Illinois", property_type="Townhouse", scenario="Base",

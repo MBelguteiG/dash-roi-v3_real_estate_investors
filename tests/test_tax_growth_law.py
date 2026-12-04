@@ -6,7 +6,10 @@
 Inflation = the scenario's Inflation Annual in Assumption.csv (stands in for CPI)."""
 import pandas as pd
 import pytest
-from engine.analyze import analyze_deal
+from functools import partial
+from engine.analyze import analyze_deal as _analyze_deal
+# flat % closing costs: results checked before the Dec 4, 2026 line-item change
+analyze_deal = partial(_analyze_deal, cd_costs=False)
 
 CAP = {"California": 0.02, "Illinois": 0.05}
 

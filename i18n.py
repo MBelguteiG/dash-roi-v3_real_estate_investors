@@ -169,16 +169,14 @@ TEXT = {
     "h_hoa": ("Leave blank to use the state and property-type default.",
               "Хоосон орхивол муж болон байрны төрлийн үндсэн дүнг ашиглана."),
     "h_fees": ("Optional. What the lender charges to make the loan (for BRRR, the new loan): "
-               "origination, underwriting, processing. Used only for the estimated APR, "
-               "for comparing loan offers. Your returns already include these in the closing "
-               "costs (for BRRR, in the refinance closing costs). Title, appraisal "
-               "and recording fees don't count toward APR.",
+               "origination, underwriting, processing - section A of your Loan Estimate. Empty "
+               "uses a sample from a real closing. It counts in your closing costs and in the "
+               "estimated APR. Title, appraisal and recording fees don't count toward APR.",
                "Заавал биш. Зээлдүүлэгчийн зээл олгоход авах шимтгэл, хураамж (BRRR-д шинэ "
-               "зээлийн): зээл олгох, зээлийн шинжилгээ, бүрдүүлэлтийн. Зөвхөн зээлийн бодит "
-               "өртгийг тооцож, зээлийн саналуудыг харьцуулахад ашиглана. Таны өгөөжийн "
-               "тооцоонд эдгээр нь худалдан авахтай холбоотой зардалд (BRRR-д дахин "
-               "санхүүжилтийн зардалд) аль хэдийн орсон. Өмчлөх эрхийн "
-               "даатгал, үнэлгээ, бүртгэлийн хураамж зээлийн бодит өртөгт орохгүй."),
+               "зээлийн): зээл олгох, зээлийн шинжилгээ, бүрдүүлэлтийн - Loan Estimate-ийн A хэсэг. "
+               "Хоосон орхивол бодит хэлцлийн жишээ дүнг ашиглана. Энэ нь зээл олгохтой холбоотой "
+               "зардал болон зээлийн бодит өртөгт (APR) орно. Үл хөдлөх хөрөнгийн гэрчилгээний "
+               "даатгал, хөрөнгийн үнэлгээ, улсын тэмдэгтийн хураамж APR-т орохгүй."),
     "h_points": ("Each point costs 1% of the loan (for BRRR, the new loan) "
                  "and lowers your rate by about 0.25%.",
                  "Нэг оноо зээлийн 1%-тай тэнцэх үнэтэй (BRRR-д шинэ зээлийн) "
@@ -506,14 +504,14 @@ TEXT = {
                  "settlement statement instead of an official Closing Disclosure. Taxes and "
                  "recording fees follow the law. Lender, appraisal, title and settlement fees are "
                  "samples from two real closings (Illinois 2024, California 2026); type the fees "
-                 "from your own Loan Estimate for your deal.",
+                 "from your own Loan Estimate for your deal. The results above use these same lines.",
                  "Зээл олгохтой холбоотой зардлын тооцоо, мөр бүрээр, Closing Disclosure маягтын бүтцээр. "
                  "Хөрөнгө оруулалтын үл хөдлөх хөрөнгийн ихэнх зээл бизнесийн зориулалттай тул "
                  "зээлдүүлэгч албан ёсны Closing Disclosure биш, тооцоо нийлсэн хуудас өгдөг. "
                  "Татвар, бүртгэлийн хураамжийг хуулийн дагуу тооцов. Зээлдүүлэгчийн хураамж, "
                  "хөрөнгийн үнэлгээ, үл хөдлөх хөрөнгийн гэрчилгээний даатгал, хэлцэл баталгаажуулах шимтгэл нь хоёр бодит хэлцлийн жишээ "
                  "дүн (Иллинойс 2024, Калифорни 2026); өөрийн Loan Estimate дээрх хураамжийг "
-                 "оруулна уу."),
+                 "оруулна уу. Дээрх үр дүнг эдгээр мөрийн дүнгээр тооцсон."),
     "cd_location": ("City", "Хот"),
     "h_cd_location": ("Sets the city transfer tax and who pays which costs by local custom. "
                       "Not listed? Pick 'Other' - it uses the state and county taxes only; "
@@ -535,6 +533,7 @@ TEXT = {
                       "байрны худалдан авалт, АЗТД-ийн дахин санхүүжилт) жишээ тооцоог орлоно."),
     "cd_title_total": ("Title & settlement fees (your quote)",
                        "Үл хөдлөх хөрөнгийн гэрчилгээний даатгал, хэлцэл баталгаажуулах шимтгэл (таны авсан үнийн санал)"),
+    "cd_sample": ("sample {x}", "жишээ {x}"),
     "cd_loc_other": ("Other city", "Бусад хот"),
     "cd_commission_in": ("Agent commission %", "Агентын шимтгэл %"),
     "h_cd_commission": ("Total paid to both agents when you sell. National average about 5.5% "

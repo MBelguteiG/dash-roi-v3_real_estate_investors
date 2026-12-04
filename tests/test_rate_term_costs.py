@@ -5,7 +5,10 @@ refinance). Costs are a % of the new loan, so loan = payoff / (1 - share).
 Hand-checked separately.
 """
 import pytest
-from engine.analyze import analyze_deal
+from functools import partial
+from engine.analyze import analyze_deal as _analyze_deal
+# flat % closing costs: results checked before the Dec 4, 2026 line-item change
+analyze_deal = partial(_analyze_deal, cd_costs=False)
 
 D = dict(model="BRRR", state="Illinois", property_type="Townhouse", scenario="Base",
          price=250000, rehab=50000, arv=390000, base_rent=2500, exit_year=9,

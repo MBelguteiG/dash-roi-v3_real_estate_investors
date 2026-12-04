@@ -5,13 +5,16 @@ short-term loan interest. Rent starts the month after the refinance.
 rent_during_rehab=True keeps the v2 method for the v2 parity checks.
 """
 import pytest
-from engine.analyze import analyze_deal
+from functools import partial
+from engine.analyze import analyze_deal as _analyze_deal
+# flat % closing costs: results checked before the Dec 4, 2026 line-item change
+analyze_deal = partial(_analyze_deal, cd_costs=False)
 from engine.brrr import build_brrr_monthly_stream
 from tests.test_regression_brrr import B01
 
 # BDash's IL condo check deal (2026-11-11), without points
 CONDO = dict(model="BRRR", refi_closing=False,  # before refi closing costs (Nov 19)
-           state="Illinois", tax_reassess=False,  # tax on price (before Dec 1)
+           state="Illinois", tax_reassess=False, cd_costs=False,  # tax on price (before Dec 1)
             tax_growth_override=0.03,  # tax growth before Nov 29
            property_type="Condo", scenario="Base",
              price=200000, rehab=25000, arv=300000, base_rent=2100, exit_year=4,

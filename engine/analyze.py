@@ -25,6 +25,7 @@ from engine.brrr import (hard_money_loan, hard_money_interest, refi_loan, cash_p
                         brrr_selling_cost, brrr_net_sale_proceeds, is_all_cash_out, rate_term_ltv,brrr_yearly_table)
 
 from engine.apr import estimated_apr
+from engine.closing import buy_costs, refi_costs, sell_costs, FEES
 from engine.flip import (hm_points, buying_closing_costs, monthly_holding_cost,
                          total_holding_cost, selling_cost, total_project_cost,
                          net_flip_profit, cash_invested as flip_cash_invested,
@@ -53,7 +54,7 @@ def analyze_rental(state, property_type, scenario,
                  exit_year, target_irr, overrides=None,hoa_override=None,
                  points=0.0, point_rate_cut=0.0025, dscr_min=DSCR_LENDER_MIN,
                  tax_override=None, insurance_override=None, v2_method=False,
-                 major_rehab=False, tax_reassess=None):
+                 major_rehab=False, tax_reassess=None, cd=None):
 
     """
     Run the full Rental analysis for one deal.
@@ -94,8 +95,16 @@ def analyze_rental(state, property_type, scenario,
     tax_growth = a["Tax Growth"]
     inflation = a["Inflation Annual"]
     appreciation = a["Appreciation Annual"]
+    # Closing and selling costs from the line items (Dec 4, 2026): the same
+    # lines as the Closing costs tab, turned into the % the formulas use.
+    if cd and not v2_method:
+        loan0 = price - price * down_pct
+        closing_pct = buy_costs(state, cd["location"], price, loan0, annual_rate, 0.0,
+                                cd["lender_fees"], cd["title_total"]) / price
+        sale0 = price * (1 + appreciation) ** exit_year
+        selling_pct = sell_costs(state, cd["location"], sale0, cd["commission"],
+                                 loan0) / sale0
 
-    
     loan = price - price * down_pct
     if points < 0:
         raise ValueError("Points cannot be negative")
@@ -212,7 +221,7 @@ def analyze_brrr(state, property_type, scenario,
                  arv, hm_ltv, hm_rate, refi_ltv, refi_month, post_refi_rate, refi_type="Cash-Out",hoa_override=None,points=0.0, point_rate_cut=0.0025,
                  dscr_min=DSCR_LENDER_MIN, tax_override=None, insurance_override=None,
                  rent_during_rehab=False, refi_closing=None, tax_growth_override=None,
-                 major_rehab=False, tax_reassess=None, rt_finance_costs=None):
+                 major_rehab=False, tax_reassess=None, rt_finance_costs=None, cd=None):
     """
     Run the full BRRR analysis for one deal. Uses only the BRRR engine
     (brrr.py) - never retrofits Rental. Monthly stream + annualized IRR
@@ -255,6 +264,30 @@ def analyze_brrr(state, property_type, scenario,
     inflation = a["Inflation Annual"]
     appreciation = a["Appreciation Annual"]
     base_maint = base_rent * maint_rate
+    # Closing, refinance and selling costs from the line items (Dec 4, 2026)
+    if cd and not rent_during_rehab:
+        loc = cd["location"]
+        closing_pct = buy_costs(state, loc, price, hard_money_loan(price, hm_ltv), hm_rate,
+                                cd["st_points"], None, None, short_term=True) / price
+
+        def _refi_pct(loan):
+            return refi_costs(state, loc, arv, loan, post_refi_rate, cd["lender_fees"],
+                              cd["title_total"]) / loan
+        if refi_closing:
+            if refi_type == "Rate/Term" and rt_finance_costs is not False:
+                # the loan pays its own costs: solve loan = payoff + costs(loan)
+                pct = refi_cost_pct
+                for _ in range(50):
+                    ltv_rt = rate_term_ltv(arv, refi_ltv, price, hm_ltv, pct + max(points, 0) / 100)
+                    new = _refi_pct(arv * ltv_rt)
+                    if abs(new - pct) < 1e-12:
+                        break
+                    pct = new
+                refi_cost_pct = new
+            else:
+                refi_cost_pct = _refi_pct(arv * refi_ltv)
+        sale0 = sale_price_at_exit(arv, appreciation, years_held_post_refi(exit_year, refi_month))
+        selling_pct = sell_costs(state, loc, sale0, cd["commission"], 1.0) / sale0
 
     if refi_type not in ("Cash-Out", "Rate/Term"):
         raise ValueError(f"Unknown refi type: {refi_type}")
@@ -404,7 +437,7 @@ def analyze_brrr(state, property_type, scenario,
 def analyze_flip(state, property_type, scenario,
                  price, rehab, arv, hm_ltv, hm_rate, hold_months, points_pct,
                  monthly_utilities, monthly_maint_security, target_margin,hoa_override=None,
-                 tax_override=None, insurance_override=None, v2_method=False):
+                 tax_override=None, insurance_override=None, v2_method=False, cd=None):
     """
     Run the full Flip analysis for one deal. Uses only the Flip engine
     (flip.py) - single-exit model: no cash-flow stream, no DSCR, no IRR.
@@ -421,6 +454,13 @@ def analyze_flip(state, property_type, scenario,
         annual_insurance = insurance_override
     closing_pct = a["Closing Cost Buying"]
     selling_pct = a["SellingCost% Annual"]
+    # Closing and selling costs from the line items (Dec 4, 2026); the short-term
+    # loan's points stay on their own line, as before.
+    if cd and not v2_method:
+        hm0 = hard_money_loan(price, hm_ltv)
+        closing_pct = buy_costs(state, cd["location"], price, hm0, hm_rate, 0.0, None, None,
+                                short_term=True) / price
+        selling_pct = sell_costs(state, cd["location"], arv, cd["commission"], hm0) / arv
 
     # --- project costs ---
     hm = hard_money_loan(price, hm_ltv)
@@ -527,22 +567,45 @@ def analyze_deal(model, **inputs):
         extra["dscr_min"] = dscr_min
     else:
         inputs.pop("dscr_min", None)
-    lender_fees = inputs.pop("lender_fees", 0.0) or 0.0
-    if lender_fees < 0:
+    typed_fees = inputs.pop("lender_fees", None)
+    if typed_fees is not None and typed_fees < 0:
         raise ValueError("Lender fees can't be negative.")
+    # Line-item closing costs (Dec 4, 2026); cd_costs=False keeps the flat %
+    # (used to pin results checked before this change).
+    cd = None
+    if inputs.pop("cd_costs", True):
+        cd = dict(location=inputs.pop("location", None),
+                  commission=inputs.pop("commission_pct", 5.0),
+                  title_total=inputs.pop("title_total", None),
+                  st_points=inputs.pop("st_points", 2.0),
+                  lender_fees=typed_fees)
+        for k, v in (("commission", cd["commission"]), ("title_total", cd["title_total"] or 0),
+                     ("st_points", cd["st_points"])):
+            if v < 0:
+                raise ValueError(f"{k} can't be negative.")
+    else:
+        for k in ("location", "commission_pct", "title_total", "st_points"):
+            inputs.pop(k, None)
+    # APR counts the lender's fees: typed, else the sample fee when line items are on
+    if typed_fees is not None:
+        lender_fees = typed_fees
+    elif cd:
+        lender_fees = FEES[inputs["state"]]["lender_fees"]
+    else:
+        lender_fees = 0.0
     if overrides and model != "Rental":
         raise ValueError("Assumption overrides are Rental-only for now")
     validate_inputs(model, inputs)
 
 
     if model == "Rental":
-        r = analyze_rental(**inputs, overrides=overrides,hoa_override=hoa_override, **extra)
+        r = analyze_rental(**inputs, overrides=overrides,hoa_override=hoa_override, cd=cd, **extra)
         return _add_apr(r, r["loan_amount"], lender_fees)
     if model == "BRRR":
-        r = analyze_brrr(**inputs,hoa_override=hoa_override, **extra)
+        r = analyze_brrr(**inputs,hoa_override=hoa_override, cd=cd, **extra)
         return _add_apr(r, r["refi_loan"], lender_fees)
     if model == "Flip":
-        return analyze_flip(**inputs,hoa_override=hoa_override, **extra)
+        return analyze_flip(**inputs,hoa_override=hoa_override, cd=cd, **extra)
     raise ValueError(f"Unknown model: {model}")
 
 # --- Full Rental parity check against the v2 reference deal ---
