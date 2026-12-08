@@ -88,7 +88,8 @@ st.markdown(
         [data-testid="stPopover"] button p { font-size: 0.8rem !important; }
     }
     /* loan schedule: the yearly table fills its half of the page */
-    .st-key-sch_year table {width: 100%;}
+    .st-key-sch_year table, .st-key-ret_left table,
+    .st-key-ret_right table {width: 100%;}
     </style>""",
     unsafe_allow_html=True,
 )
@@ -1058,27 +1059,17 @@ def show_year0():
 
 with ret:
     st.caption(T("ret_intro"))
-    show_year0()
+    # Money in (year 0) on the left, money out (sale, returns) on the right,
+    # then the year-by-year table full width below (BDash, Dec 8, 2026).
+    left, right = st.columns(2, gap="medium")
+    with left, st.container(key="ret_left"):
+        show_year0()
     if model in ("Rental", "BRRR"):
         rows = (rental_returns(result, price) if model == "Rental"
                 else brrr_returns(result, hm_rate / 100))
         infl = result["inflation"]
-        hdr = [T("ret_year"), T("cf_cash_flow"), T("ret_real", x=pct_txt(infl)), T("ret_value"),
-               T("ret_balance"), T("ret_equity"), T("cf_noi"), T("cf_debt_service"),
-               T("ret_cover")]
-        body = [[str(r["year"]), money(r["cash_flow"]), money(r["real"]), money(r["value"]),
-                 money(r["balance"]), money(r["equity"]),
-                 "—" if r["noi"] is None else money(r["noi"]),
-                 "—" if r["debt"] is None else money(r["debt"]), fmt_x(r["cover"])]
-                for r in rows]
         tot_cf, tot_real = sum(r["cash_flow"] for r in rows), sum(r["real"] for r in rows)
-        body.append([f"**{T('ret_total')}**", f"**{money(tot_cf)}**", f"**{money(tot_real)}**",
-                     "", "", "", "", "", ""])
-        st.markdown("#### " + T("ret_by_year"))
-        st.markdown(md_table(hdr, body))
-        st.caption(T("ret_by_year_note"))
-        a, b = st.columns(2)
-        with a:
+        with right, st.container(key="ret_right"):
             st.markdown("#### " + T("ret_exit"))
             if model == "Rental":
                 last = result["cash_flow_table"][-1]
@@ -1099,29 +1090,42 @@ with ret:
                 [T("ret_payoff"), money(-bal)],
                 [f"**{T('ret_net_sale')}**", f"**{money(sp - sc - bal)}**"]]))
             st.caption(T("ret_exit_note"))
-        with b:
             st.markdown("#### " + T("ret_returns"))
             st.markdown(md_table(["", T("ret_nominal"), T("ret_today")], [
                 [T("ret_irr"), f"{result['irr']:.2%}", f"{result['real_irr']:.2%}"],
                 [T("ret_profit"), money(tot_cf), money(tot_real)]]))
             st.caption(T("ret_returns_note", x=pct_txt(infl)))
+        hdr = [T("ret_year"), T("cf_cash_flow"), T("ret_real", x=pct_txt(infl)), T("ret_value"),
+               T("ret_balance"), T("ret_equity"), T("cf_noi"), T("cf_debt_service"),
+               T("ret_cover")]
+        body = [[str(r["year"]), money(r["cash_flow"]), money(r["real"]), money(r["value"]),
+                 money(r["balance"]), money(r["equity"]),
+                 "—" if r["noi"] is None else money(r["noi"]),
+                 "—" if r["debt"] is None else money(r["debt"]), fmt_x(r["cover"])]
+                for r in rows]
+        body.append([f"**{T('ret_total')}**", f"**{money(tot_cf)}**", f"**{money(tot_real)}**",
+                     "", "", "", "", "", ""])
+        st.markdown("#### " + T("ret_by_year"))
+        st.markdown(md_table(hdr, body))
+        st.caption(T("ret_by_year_note"))
     else:
         r = result
-        st.markdown("#### " + T("ret_flip_title"))
-        st.markdown(md_table(["", ""], [
-            [T("ret_sale_price"), money(arv)],
-            [T("ret_f_price"), money(-price)], [T("b_repairs"), money(-rehab)],
-            [T("ret_f_closing"), money(-r["closing_costs"])],
-            [T("ret_f_points"), money(-r["hm_points"])],
-            [T("ret_f_interest", n=hold), money(-r["hm_interest"])],
-            [T("ret_f_holding", n=hold), money(-r["total_holding"])],
-            [T("ret_sell_costs"), money(-r["selling_cost"])],
-            [f"**{T('ret_profit')}**", f"**{money(r['net_profit'])}**"],
-            [T("ret_f_margin"), f"{r['profit_margin']:.2%}"],
-            [T("ret_f_cash"), money(r["cash_invested"])],
-            [T("ret_f_roi"), f"{r['roi_on_cash']:.2%}"],
-            [T("ret_f_annual", n=hold), f"{r['annualized_roi']:.2%}"]]))
-        st.caption(T("ret_flip_note"))
+        with right, st.container(key="ret_right"):
+            st.markdown("#### " + T("ret_flip_title"))
+            st.markdown(md_table(["", ""], [
+                [T("ret_sale_price"), money(arv)],
+                [T("ret_f_price"), money(-price)], [T("b_repairs"), money(-rehab)],
+                [T("ret_f_closing"), money(-r["closing_costs"])],
+                [T("ret_f_points"), money(-r["hm_points"])],
+                [T("ret_f_interest", n=hold), money(-r["hm_interest"])],
+                [T("ret_f_holding", n=hold), money(-r["total_holding"])],
+                [T("ret_sell_costs"), money(-r["selling_cost"])],
+                [f"**{T('ret_profit')}**", f"**{money(r['net_profit'])}**"],
+                [T("ret_f_margin"), f"{r['profit_margin']:.2%}"],
+                [T("ret_f_cash"), money(r["cash_invested"])],
+                [T("ret_f_roi"), f"{r['roi_on_cash']:.2%}"],
+                [T("ret_f_annual", n=hold), f"{r['annualized_roi']:.2%}"]]))
+            st.caption(T("ret_flip_note"))
 
 with sch:
     if model == "Rental":
