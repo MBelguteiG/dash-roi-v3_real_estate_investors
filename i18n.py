@@ -172,14 +172,14 @@ TEXT = {
                "origination, underwriting, processing - section A of your Loan Estimate. Empty "
                "uses a sample from a real closing. It counts in your closing costs and in the "
                "estimated APR. Title, appraisal and recording fees don't count toward APR.",
-               "Заавал биш. Зээлдүүлэгчийн зээл олгоход авах шимтгэл, хураамж (BRRR-д шинэ "
+               "Заавал биш. Зээлдүүлэгчийн зээл олгоход авах шимтгэл, хураамж (АЗТД-д шинэ "
                "зээлийн): зээл олгох, зээлийн шинжилгээ, бүрдүүлэлтийн - Loan Estimate-ийн A хэсэг. "
                "Хоосон орхивол бодит хэлцлийн жишээ дүнг ашиглана. Энэ нь зээл олгохтой холбоотой "
                "зардал болон зээлийн бодит өртөгт (APR) орно. Үл хөдлөх хөрөнгийн гэрчилгээний "
                "даатгал, хөрөнгийн үнэлгээ, улсын тэмдэгтийн хураамж APR-т орохгүй."),
     "h_points": ("Each point costs 1% of the loan (for BRRR, the new loan) "
                  "and lowers your rate by about 0.25%.",
-                 "Нэг оноо зээлийн 1%-тай тэнцэх үнэтэй (BRRR-д шинэ зээлийн) "
+                 "Нэг оноо зээлийн 1%-тай тэнцэх үнэтэй (АЗТД-д шинэ зээлийн) "
                  "бөгөөд хүүг ойролцоогоор 0.25%-иар бууруулна."),
 
         # --- verdict + tiles ---
@@ -505,6 +505,27 @@ TEXT = {
                   "and how the sale and the return come out. Same numbers as the results above.",
                   "Жил бүрээр: таны авах мөнгө, байрны үнэ цэнэ, зээлийн үлдэгдэл, байраа зарах үеийн "
                   "дүн болон өгөөж. Дээрх үр дүнтэй ижил тоо."),
+    "y0_title": ("Year 0: the cash you put in", "0 дэх жил: таны оруулах мөнгө"),
+    "y0_down": ("Down payment ({x} of the price)", "Урьдчилгаа төлбөр (үнийн {x})"),
+    "y0_st_loan": ("Minus the short-term loan", "Хасах нь богино хугацааны зээл"),
+    "y0_total": ("Cash you put in (year 0)", "Таны оруулах мөнгө (0 дэх жил)"),
+    "y0_note_rental": ("The closing lines are the same as the purchase on the Closing costs tab. Prepaid "
+                       "insurance and interest and the escrow deposit (F, G) are not in year 0: they are "
+                       "already counted in year 1's costs.",
+                       "Зээл олгохтой холбоотой зардлын мөрүүд нь худалдан авалтын хүснэгттэй ижил. "
+                       "Урьдчилан төлөх даатгал, хүү болон эскроу дансны төлбөр (F, G) 0 дэх жилд ороогүй: "
+                       "тэдгээр нь 1 дэх жилийн зардалд аль хэдийн орсон."),
+    "y0_note_brrr": ("The short-term loan pays most of the price; you pay the rest, the closing costs "
+                     "(including the loan's points) and the repairs. The refinance cash back comes in "
+                     "year 1. Interest and carrying costs while the property is empty are in year 1.",
+                     "Богино хугацааны зээл үнийн ихэнхийг төлнө; үлдсэн хэсэг, зээл олгохтой холбоотой "
+                     "зардал (зээлийн шимтгэлийг оруулаад), засварын зардлыг та төлнө. Дахин "
+                     "санхүүжилтээр буцааж авах мөнгө 1 дэх жилд орно. Байр хоосон байх үеийн хүү, "
+                     "зардал 1 дэх жилд орсон."),
+    "y0_note_flip": ("For a flip, the cash you put in also covers the loan interest and holding costs "
+                     "you pay until the sale. The selling costs come out of the sale price.",
+                     "Засаж зарах төсөлд таны оруулах мөнгөнд зарах хүртэлх зээлийн хүү, эзэмших "
+                     "хугацааны зардал мөн орно. Зарах үеийн зардлыг зарсан үнээс хасна."),
     "ret_by_year": ("Year by year", "Жил бүрээр"),
     "ret_year": ("Year", "Жил"),
     "ret_real": ("In today's dollars ({x} inflation)", "Өнөөгийн үнээр (инфляц {x})"),
@@ -518,8 +539,8 @@ TEXT = {
                          "Equity = property value - loan balance. For BRRR, year 1 includes the empty repair "
                          "months, so its rent-left ratio is low.",
                          "0 дэх жил нь таны оруулсан мөнгө. Сүүлийн жилийн мөнгөн гүйлгээнд байр зарж "
-                         "авах мөнгө орсон (BRRR-д 1 дэх жилд дахин санхүүжилтээр буцааж авсан мөнгө мөн "
-                         "орсон). Өөрийн хөрөнгө = байрны үнэ цэнэ - зээлийн үлдэгдэл. BRRR-д 1 дэх жилд "
+                         "авах мөнгө орсон (АЗТД-д 1 дэх жилд дахин санхүүжилтээр буцааж авсан мөнгө мөн "
+                         "орсон). Өөрийн хөрөнгө = байрны үнэ цэнэ - зээлийн үлдэгдэл. АЗТД-д 1 дэх жилд "
                          "засварын хугацааны түрээсгүй саруудыг оруулсан тул харьцаа бага гарна."),
     "ret_exit": ("The sale", "Байр зарах"),
     "ret_grow_from": ("Value it grows from", "Өсөлтийн суурь үнэ цэнэ"),
@@ -574,7 +595,10 @@ TEXT = {
     "sch_interest": ("Interest", "Хүү"),
     "sch_principal": ("Principal", "Үндсэн зээл"),
     "sch_balance": ("Balance", "Үлдэгдэл"),
-    "sch_sell_note": ("← the year you sell (year {n}).", "← таны зарах жил ({n} дэх жил)."),
+    "sch_sell_note": ("← the year you sell (year {n}). The schedule stops at the sale, month {m}. "
+                      "The balance left then, {x}, is paid off from the sale.",
+                      "← таны зарах жил ({n} дэх жил). Хуваарь зарах үед дуусна (нийт {m} сар). "
+                      "Тэр үеийн зээлийн үлдэгдэл {x}-ийг зарсан мөнгөөр хаана."),
     "tab_cd": ("Closing costs", "Зээл олгохтой холбоотой зардал"),
     "cd_intro": ("Estimated closing costs, line by line, in the Closing Disclosure layout. "
                  "Most investment-property loans are business-purpose loans, so lenders give a "
@@ -602,12 +626,15 @@ TEXT = {
                       "сонгохоосоо өмнө албан ёсны Loan Estimate (Зээлийн урьдчилсан тооцоо) аваарай."),
     "cd_title_in": ("Title & settlement fees", "Үл хөдлөх хөрөнгийн гэрчилгээний даатгал, хэлцэл баталгаажуулах шимтгэл"),
     "cd_title_ph": ("sample estimate", "жишээ тооцоо"),
-    "h_cd_title_in": ("Optional. Type the total of section C (title and settlement fees) from your "
-                      "own Loan Estimate. It replaces the sample estimate for the loan you keep "
-                      "(Rental purchase, BRRR refinance).",
-                      "Заавал биш. Өөрийн Loan Estimate-ийн C хэсгийн (үл хөдлөх хөрөнгийн гэрчилгээний даатгал, "
-                      "хэлцэл баталгаажуулах шимтгэл) нийт дүнг оруулна уу. Урт хугацааны зээлийн (түрээсийн "
-                      "байрны худалдан авалт, АЗТД-ийн дахин санхүүжилт) жишээ тооцоог орлоно."),
+    "h_cd_title_in": ("Optional. If you have a Loan Estimate, type the total of its section C "
+                      "(title insurance and settlement fees) here. It replaces our sample estimate. "
+                      "It applies to your main loan: the purchase loan for Rental, the new loan at "
+                      "the refinance for BRRR.",
+                      "Заавал биш. Хэрэв танд Loan Estimate байгаа бол түүний C хэсгийн нийт дүнг "
+                      "(үл хөдлөх хөрөнгийн гэрчилгээний даатгал, хэлцэл баталгаажуулах шимтгэл) "
+                      "энд оруулна уу. Энэ нь манай жишээ тооцоог орлоно. Үүнийг таны үндсэн зээлд "
+                      "тооцно: түрээсийн байрны хувьд худалдан авах зээл, АЗТД-ийн хувьд дахин "
+                      "санхүүжилтийн шинэ зээл."),
     "cd_title_total": ("Title & settlement fees (your quote)",
                        "Үл хөдлөх хөрөнгийн гэрчилгээний даатгал, хэлцэл баталгаажуулах шимтгэл (таны авсан үнийн санал)"),
     "cd_sample": ("sample {x}", "жишээ {x}"),

@@ -6,7 +6,7 @@ from engine.solvers import max_price_irr, max_price_dscr, max_price_all_cash_out
 from engine.verdict import approval_likelihood
 from engine.split import profit_split
 from engine.returns import (rental_returns, brrr_returns, rental_schedule, brrr_schedule,
-                            flip_schedule, by_year)
+                            flip_schedule, by_year, year0_breakdown)
 from engine.closing import (purchase_cd, refinance_cd, sale_cd, locations_for, FEES,
                             LOCATIONS)
 from engine import agency
@@ -87,6 +87,8 @@ st.markdown(
         h4 { font-size: 1.1rem !important; }
         [data-testid="stPopover"] button p { font-size: 0.8rem !important; }
     }
+    /* loan schedule: the yearly table fills its half of the page */
+    .st-key-sch_year table {width: 100%;}
     </style>""",
     unsafe_allow_html=True,
 )
@@ -1001,6 +1003,20 @@ with cf:
 # ---------------------------------------------------------------------------
 # Return analysis and loan schedule (Dec 4, 2026; like Dash ROI v2's sheets)
 # ---------------------------------------------------------------------------
+def cd_label(l):
+    k = l["key"]
+    if k == "cd_points":
+        return T(k, x=f"{l['pct']:g}")
+    if k == "cd_commission":
+        return T(k, x=f"{l['pct']:g}")
+    if k == "cd_prepaid_int":
+        return T(k, x=money2(l["per_day"]), n=l["days"])
+    if k in ("cd_esc_ins", "cd_esc_tax"):
+        return T(k, n=l["months"], x=money2(l["monthly"]))
+    return T(k)
+
+
+
 def md_table(header, rows):
     out = "| " + " | ".join(header) + " |\n|" + "---|" + "---:|" * (len(header) - 1) + "\n"
     out += "\n".join("| " + " | ".join(r) + " |" for r in rows)
@@ -1011,8 +1027,38 @@ def fmt_x(v):
     return "—" if v is None else f"{v:.2f}x"
 
 
+def show_year0():
+    """Year 0 = the cash you put in, line by line (Dec 8, 2026)."""
+    rows, total, cd = year0_breakdown(
+        model, result, state, location, price, result.get("rehab", 0) or 0,
+        rate / 100 if model == "Rental" else 0.0,
+        lender_fees=opt.get("lender_fees"), title_total=opt.get("title_total"),
+        st_points=opt.get("st_points", 2.0),
+        hm_rate=hm_rate / 100 if model != "Rental" else 0.0,
+        hold_months=hold if model == "Flip" else 0)
+    label = {
+        "down": T("y0_down", x=pct_txt(1 - result["loan_amount"] / price)) if model == "Rental" else "",
+        "price": T("ret_f_price"), "st_loan": T("y0_st_loan"), "repairs": T("b_repairs"),
+        "points": T("b_points") if model == "Rental" else T("ret_f_points"),
+        "st_interest": T("ret_f_interest", n=hold) if model == "Flip" else "",
+        "holding": T("ret_f_holding", n=hold) if model == "Flip" else ""}
+    body = []
+    for k, v in rows:
+        if k.startswith("sec_"):
+            body.append([f"**{T('cd_' + k)}**", f"**{money2(v)}**"])
+            body += [[f"&nbsp;&nbsp;&nbsp;{cd_label(l)}", money2(l["amount"])]
+                     for l in cd["sections"][k[-1]]]
+        else:
+            body.append([f"**{label[k]}**", f"**{money2(v)}**"])
+    body.append([f"**= {T('y0_total')}**", f"**{money2(total)}**"])
+    st.markdown("#### " + T("y0_title"))
+    st.markdown(md_table(["", ""], body))
+    st.caption(T("y0_note_" + model.lower()))
+
+
 with ret:
     st.caption(T("ret_intro"))
+    show_year0()
     if model in ("Rental", "BRRR"):
         rows = (rental_returns(result, price) if model == "Rental"
                 else brrr_returns(result, hm_rate / 100))
@@ -1091,15 +1137,9 @@ with sch:
         months = flip_schedule(result, hm_rate / 100, hold)
         st.caption(T("sch_flip", x=money(result["hm_loan"]), r=pct_txt(hm_rate / 100), n=hold))
     if model in ("Rental", "BRRR"):
-        st.markdown("#### " + T("sch_by_year"))
-        sell_y = exit_year
-        body = [[(f"**{y['year']}** ←" if y["year"] == sell_y else str(y["year"])),
-                 money(y["payment"]), money(y["interest"]), money(y["principal"]),
-                 money(y["balance"])] for y in by_year(months)]
-        st.markdown(md_table([T("ret_year"), T("sch_paid"), T("sch_interest"),
-                              T("sch_principal"), T("sch_balance")], body))
-        st.caption(T("sch_sell_note", n=sell_y))
-    st.markdown("#### " + T("sch_by_month"))
+        # The loan is paid off when you sell, so the schedule stops at the sale month
+        # (end of year {exit_year}, counted from the purchase - the same month the engine uses).
+        months = months[:int(exit_year) * 12]
     phase = {"loan": "", "short": T("sch_short"), "new": T("sch_new")}
     df = pd.DataFrame({
         T("sch_month"): [s["month"] for s in months],
@@ -1110,24 +1150,31 @@ with sch:
         T("sch_balance"): [money2(s["balance"]) for s in months]})
     if model == "Rental":
         df = df.drop(columns=[T("sch_loan")])
-    st.dataframe(df, hide_index=True, use_container_width=True, height=420)
+    if model in ("Rental", "BRRR"):
+        # Yearly and monthly side by side; the monthly table is as tall as the yearly one.
+        years = by_year(months)
+        left, right = st.columns(2, gap="medium")
+        with left, st.container(key="sch_year"):
+            st.markdown("#### " + T("sch_by_year"))
+            sell_y = exit_year
+            body = [[(f"**{y['year']}** ←" if y["year"] == sell_y else str(y["year"])),
+                     money(y["payment"]), money(y["interest"]), money(y["principal"]),
+                     money(y["balance"])] for y in years]
+            st.markdown(md_table([T("ret_year"), T("sch_paid"), T("sch_interest"),
+                                  T("sch_principal"), T("sch_balance")], body))
+            st.caption(T("sch_sell_note", n=sell_y, m=len(months),
+                         x=money(months[-1]["balance"])).replace("$", "\\$"))
+        with right:
+            st.markdown("#### " + T("sch_by_month"))
+            st.dataframe(df, hide_index=True, width="stretch",
+                         height=max(250, 39 * (len(years) + 1)))
+    else:
+        st.markdown("#### " + T("sch_by_month"))
+        st.dataframe(df, hide_index=True, width="stretch", height=420)
 
 # ---------------------------------------------------------------------------
 # Closing costs in the Closing Disclosure layout (Dec 1, 2026)
 # ---------------------------------------------------------------------------
-def cd_label(l):
-    k = l["key"]
-    if k == "cd_points":
-        return T(k, x=f"{l['pct']:g}")
-    if k == "cd_commission":
-        return T(k, x=f"{l['pct']:g}")
-    if k == "cd_prepaid_int":
-        return T(k, x=money2(l["per_day"]), n=l["days"])
-    if k in ("cd_esc_ins", "cd_esc_tax"):
-        return T(k, n=l["months"], x=money2(l["monthly"]))
-    return T(k)
-
-
 def cd_table(cd, sections):
     rows = []
     for sec in sections:

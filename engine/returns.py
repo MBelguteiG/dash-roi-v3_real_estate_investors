@@ -82,3 +82,54 @@ def by_year(months):
             o[k] += s[k]
         o["balance"] = s["balance"]
     return list(out.values())
+
+
+# ----------------------------------------------------------------------------
+# Year 0: where the cash you put in comes from (Dec 8, 2026)
+# Same closing lines as the Closing costs tab (sections A, B, C, E, H).
+# Prepaids and escrow (F, G) are not in it: they are already in year 1.
+# ----------------------------------------------------------------------------
+def year0_breakdown(model, r, state, location, price, rehab, rate, lender_fees=None,
+                    title_total=None, st_points=2.0, hm_rate=0.0, hold_months=0):
+    from engine.closing import purchase_cd, default_location
+    loc = location or default_location(state)
+    rows = []
+    box = {}
+
+    def sections(cd):
+        box["cd"] = cd
+        for s in "ABCEH":
+            if cd["totals"][s]:
+                rows.append(("sec_" + s, cd["totals"][s]))
+
+    if model == "Rental":
+        loan = r["loan_amount"]
+        rows.append(("down", price - loan))
+        sections(purchase_cd(state, loc, price, loan, rate, 0.0, lender_fees,
+                             escrow=False, title_total=title_total))
+        if r["points_cost"]:
+            rows.append(("points", r["points_cost"]))
+        if rehab:
+            rows.append(("repairs", rehab))
+        total = r["cash_in"]
+    elif model == "BRRR":
+        rows.append(("price", price))
+        rows.append(("st_loan", -r["hm_loan"]))
+        sections(purchase_cd(state, loc, price, r["hm_loan"], hm_rate, st_points, None,
+                             escrow=False, short_term=True))
+        if rehab:
+            rows.append(("repairs", rehab))
+        total = r["cash_invested"]
+    else:
+        rows.append(("price", price))
+        rows.append(("st_loan", -r["hm_loan"]))
+        sections(purchase_cd(state, loc, price, r["hm_loan"], hm_rate, 0.0, None,
+                             escrow=False, short_term=True))
+        if r["hm_points"]:
+            rows.append(("points", r["hm_points"]))
+        if rehab:
+            rows.append(("repairs", rehab))
+        rows.append(("st_interest", r["hm_interest"]))
+        rows.append(("holding", r["total_holding"]))
+        total = r["cash_invested"]
+    return rows, total, box["cd"]
