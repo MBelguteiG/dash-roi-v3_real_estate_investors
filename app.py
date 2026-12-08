@@ -1174,7 +1174,8 @@ with sch:
                          height=max(250, 39 * (len(years) + 1)))
     else:
         st.markdown("#### " + T("sch_by_month"))
-        st.dataframe(df, hide_index=True, width="stretch", height=420)
+        st.dataframe(df, hide_index=True, width="stretch",
+                     height=min(420, 35 * (len(months) + 1) + 3))
 
 # ---------------------------------------------------------------------------
 # Closing costs in the Closing Disclosure layout (Dec 1, 2026)
