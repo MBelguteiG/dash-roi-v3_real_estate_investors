@@ -743,9 +743,9 @@ if model == "BRRR":
             # so a re-run at month 12 would understate the deal; this line is exact.)
             n = wait["earliest"] - refi_month
             per_month = result["hm_loan"] * hm_rate / 100 / 12
-            msg += " " + T("sw_if_wait", e=wait["earliest"], oe=mn_ord(wait["earliest"]), n=n,
-                           x=money(per_month * n), mo=money2(per_month))
-        msg += " " + T("sw_options_" + wait["rule"])
+            msg += "\n\n" + T("sw_if_wait", e=wait["earliest"], oe=mn_ord(wait["earliest"]), n=n,
+                           x=money(per_month * n), mo=money(per_month))
+        msg += "\n\n" + T("sw_options_" + wait["rule"])
         st.warning(msg.replace("$", "\\$"))
 
 # Tabs
