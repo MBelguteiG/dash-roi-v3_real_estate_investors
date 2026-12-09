@@ -10,6 +10,7 @@ from engine.returns import (rental_returns, brrr_returns, rental_schedule, brrr_
 from engine.closing import (purchase_cd, refinance_cd, sale_cd, locations_for, FEES,
                             LOCATIONS)
 from engine import agency
+from engine.seasoning import cash_out_wait
 import plotly.graph_objects as go
 import pandas as pd
 from engine.sensitivity import two_way_irr, tornado_irr, brrr_tornado_irr
@@ -729,6 +730,23 @@ if model in ("Rental", "BRRR") and result.get("points_cost", 0) > 0:
     else:
         st.warning(text + T("p_not_worth"))
 
+
+# BRRR: is the refinance month too early for a standard cash-out refinance? (Dec 9, 2026)
+if model == "BRRR":
+    wait = cash_out_wait(refi_type, refi_month, result["hm_loan"])
+    if wait:
+        msg = T("sw_" + wait["rule"], m=refi_month, o=mn_ord(refi_month),
+                e=wait["earliest"], oe=mn_ord(wait["earliest"]))
+        if wait["rule"] == "lien12":
+            # Cost of waiting: more months of interest-only payments on the short-term loan.
+            # (The engine treats months before the refinance as repair months with no rent,
+            # so a re-run at month 12 would understate the deal; this line is exact.)
+            n = wait["earliest"] - refi_month
+            per_month = result["hm_loan"] * hm_rate / 100 / 12
+            msg += " " + T("sw_if_wait", e=wait["earliest"], oe=mn_ord(wait["earliest"]), n=n,
+                           x=money(per_month * n), mo=money2(per_month))
+        msg += " " + T("sw_options_" + wait["rule"])
+        st.warning(msg.replace("$", "\\$"))
 
 # Tabs
 inv, lend, sens, cf, ret, sch, cdt = st.tabs(

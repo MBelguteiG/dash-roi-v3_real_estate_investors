@@ -117,12 +117,17 @@ TEXT = {
                   "Usually 10–14%. Ask your lender.",
                   "Богино хугацааны зээлийн жилийн хүү. Зөвхөн хүүг нь төлнө. "
                   "Ихэвчлэн 10–14%. Зээлдүүлэгчээсээ лавлана уу."),
-    "h_refi_month": ("When you swap the short-term loan for a regular 30-year loan. Usually "
-                     "6–12 months; many lenders want about 6 months of ownership first. "
-                     "Must be before you sell.",
-                     "Богино хугацааны зээлийг ердийн 30 жилийн зээлээр солих хугацаа. "
-                     "Ихэвчлэн 6–12 сар; олон банк эхлээд 6 орчим сар эзэмшсэн байхыг "
-                     "шаарддаг. Зарахаас өмнө байх ёстой."),
+    "h_refi_month": ("When you swap the short-term loan for a regular 30-year loan, counted "
+                     "from the purchase. Must be before you sell. For a standard (Fannie Mae or "
+                     "Freddie Mac) Cash-Out refinance, the short-term loan you pay off must be at "
+                     "least 12 months old, so month 12 or later (Fannie Mae Selling Guide "
+                     "B2-1.3-03). Some DSCR lenders allow sooner; ask your lender.",
+                     "Богино хугацааны зээлийг ердийн 30 жилийн зээлээр солих хугацаа, худалдаж "
+                     "авснаас хойш тоолно. Зарахаас өмнө байх ёстой. Ердийн (Fannie Mae, Freddie "
+                     "Mac) бэлэн мөнгө гаргаж авах дахин санхүүжилтэд таны төлж хаах богино "
+                     "хугацааны зээл дор хаяж 12 сарын настай байх ёстой, тиймээс 12 дахь сар "
+                     "буюу түүнээс хойш (Fannie Mae Selling Guide B2-1.3-03). Зарим DSCR зээлдүүлэгч "
+                     "эртхэн зөвшөөрдөг; зээлдүүлэгчээсээ лавлана уу."),
     "h_refi_ltv": ("The new 30-year loan as a % of the value after repairs. Usually 70–75% "
                    "for a cash-out refinance. Ask your lender.",
                    "Шинэ 30 жилийн зээлийн дүнг засварын дараах үнэлгээнд харьцуулсан хувь (ЗҮХ). "
@@ -327,6 +332,59 @@ TEXT = {
     "b_closing": ("Closing costs", "Зээл олгохтой холбоотой зардал"),
     "b_repairs": ("Repairs", "Засварын зардал"),
     "b_points": ("Points", "Хүү бууруулах оноо"),
+    # --- Cash-out refinance waiting periods (Dec 9, 2026) ---
+    # Fannie Mae Selling Guide B2-1.3-03 (12/10/2025) and B2-1.3-02 (10/08/2025);
+    # Freddie Mac Guide 4301.5. Mongolian: "зээлийн гэрээ" (Иргэний хууль),
+    # "өмчлөх эрх ... улсын бүртгэл" (Эд хөрөнгийн эрхийн улсын бүртгэлийн тухай хууль, 2018).
+    # No official Mongolian term for "delayed financing": kept in English with an explanation.
+    "sw_lien12": ("**Cash-Out at month {m} is too early for a standard loan.** Fannie Mae and "
+                  "Freddie Mac require the short-term loan you pay off to be at least 12 months "
+                  "old (from its note date to the new loan's note date), and you must be on title "
+                  "for at least 6 months (Fannie Mae Selling Guide B2-1.3-03; Freddie Mac Guide "
+                  "4301.5). With a short-term loan, the earliest month for a standard cash-out "
+                  "refinance is month {e}.",
+                  "**{m} {o} сард бэлэн мөнгө гаргаж авах дахин санхүүжилт хийх нь ердийн зээлийн "
+                  "хувьд эрт байна.** Fannie Mae, Freddie Mac-ийн журмаар таны төлж хаах богино "
+                  "хугацааны зээл дор хаяж 12 сарын настай байх ёстой (хуучин зээлийн гэрээ "
+                  "байгуулсан өдрөөс шинэ зээлийн гэрээ байгуулах өдөр хүртэл). Мөн та уг байрны "
+                  "өмчлөх эрхээ бүртгүүлээд (title) дор хаяж 6 сар болсон байх ёстой (Fannie Mae "
+                  "Selling Guide B2-1.3-03; Freddie Mac Guide 4301.5). Богино хугацааны зээлтэй "
+                  "бол ердийн бэлэн мөнгө гаргаж авах дахин санхүүжилт хийх хамгийн эрт хугацаа "
+                  "нь {e} {oe} сар."),
+    "sw_if_wait": ("Waiting until month {e} means {n} more months of interest on the short-term "
+                   "loan: {x} ({mo} a month). Once the repairs are done, you can rent the property "
+                   "out while you wait.",
+                   "{e} {oe} сар хүртэл хүлээвэл богино хугацааны зээлийн хүүг {n} сар илүү төлнө: "
+                   "{x} (сард {mo}). Засвар дууссаны дараа хүлээх хугацаандаа байраа түрээслүүлж "
+                   "болно."),
+    "sw_options_lien12": ("Some DSCR and other non-agency lenders allow a cash-out refinance "
+                          "sooner, but their rules vary, so ask your lender before you plan on it. "
+                          "A Rate/Term refinance has no waiting period, but it gives almost no "
+                          "cash back: at most 1% of the new loan or $2,000, whichever is more "
+                          "(Fannie Mae Selling Guide B2-1.3-02).",
+                          "Зарим DSCR болон бусад зээлдүүлэгч бэлэн мөнгө гаргаж авах дахин "
+                          "санхүүжилтийг эртхэн зөвшөөрдөг ч журам нь өөр өөр байдаг тул "
+                          "төлөвлөхөөсөө өмнө зээлдүүлэгчээсээ лавлана уу. Зөвхөн зээлийн нөхцөл "
+                          "солих дахин санхүүжилтэд хүлээх хугацаа байхгүй, гэхдээ бараг бэлэн "
+                          "мөнгө буцааж авахгүй: шинэ зээлийн 1% эсвэл $2,000-ын аль ихээс "
+                          "хэтрэхгүй (Fannie Mae Selling Guide B2-1.3-02)."),
+    "sw_cash6": ("**Cash-Out at month {m} is early.** You bought without a short-term loan. "
+                 "Fannie Mae and Freddie Mac want you on title for at least 6 months before a "
+                 "cash-out refinance (Fannie Mae Selling Guide B2-1.3-03; Freddie Mac Guide 4301.5).",
+                 "**{m} {o} сард бэлэн мөнгө гаргаж авах дахин санхүүжилт хийх нь эрт байна.** "
+                 "Та богино хугацааны зээлгүйгээр худалдаж авсан. Fannie Mae, Freddie Mac-ийн "
+                 "журмаар бэлэн мөнгө гаргаж авах дахин санхүүжилтээс өмнө та уг байрны өмчлөх "
+                 "эрхээ бүртгүүлээд (title) дор хаяж 6 сар болсон байх ёстой (Fannie Mae Selling "
+                 "Guide B2-1.3-03; Freddie Mac Guide 4301.5)."),
+    "sw_options_cash6": ("Fannie Mae's delayed financing exception allows it sooner when the "
+                         "purchase used no mortgage, but the new loan can be no more than your "
+                         "documented purchase cost plus the new loan's closing costs, points and "
+                         "prepaid items. Ask your lender.",
+                         "Худалдан авалтад ипотекийн зээл ашиглаагүй бол Fannie Mae-ийн delayed "
+                         "financing (бэлэн мөнгөөр авсан байрыг 6 сар хүрэхээс өмнө санхүүжүүлэх) "
+                         "үл хамаарах заалтаар эртхэн хийж болно. Гэхдээ шинэ зээл нь баримтаар "
+                         "нотлогдох худалдан авалтын зардал дээр шинэ зээл олгохтой холбоотой зардал, хүү бууруулах оноо, "
+                         "урьдчилан төлөх төлбөрийг нэмсэн дүнгээс хэтрэхгүй. Зээлдүүлэгчээсээ лавлана уу."),
     "all_cash_out": ("All cash out", "Оруулсан мөнгөө бүрэн буцааж авсан"),
     "c_no_cash_left": ("no cash left in the deal", "хөрөнгө оруулалтаа бүрэн гаргаж авсан"),
     "c_refi_more": ("You got all your money back, plus {x}",
