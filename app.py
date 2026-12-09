@@ -89,6 +89,11 @@ st.markdown(
         [data-testid="stPopover"] button p { font-size: 0.8rem !important; }
     }
     /* loan schedule: the yearly table fills its half of the page */
+    /* refinance waiting-period warning: smaller text, tighter lines */
+    .st-key-refi_warn [data-testid="stAlert"] p,
+    .st-key-refi_warn [data-testid="stAlert"] li {font-size: 0.875rem; line-height: 1.45;
+        margin-bottom: 0.25rem;}
+    .st-key-refi_warn [data-testid="stAlert"] ul {margin-bottom: 0;}
     .st-key-sch_year table, .st-key-ret_left table,
     .st-key-ret_right table {width: 100%;}
     </style>""",
@@ -746,7 +751,8 @@ if model == "BRRR":
             msg += "\n\n" + T("sw_if_wait", e=wait["earliest"], oe=mn_ord(wait["earliest"]), n=n,
                            x=money(per_month * n), mo=money(per_month))
         msg += "\n\n" + T("sw_options_" + wait["rule"])
-        st.warning(msg.replace("$", "\\$"))
+        with st.container(key="refi_warn"):
+            st.warning(msg.replace("$", "\\$"))
 
 # Tabs
 inv, lend, sens, cf, ret, sch, cdt = st.tabs(
