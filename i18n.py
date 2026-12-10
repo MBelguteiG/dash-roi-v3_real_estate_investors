@@ -562,8 +562,8 @@ TEXT = {
                     "(35 ILCS 200/9-180).",
                     "Иллинойс: засварын дараа үл хөдлөх эд хөрөнгийн албан татварыг засварын "
                     "дараах үнэ цэнээр бодно (35 ILCS 200/9-180)."),
-    "k_tax_arv": ("Property tax after the refinance: {x} a year, on the value after repairs.",
-                  "Дахин санхүүжилтийн дараах үл хөдлөх эд хөрөнгийн албан татвар: жилд {x}, "
+    "k_tax_arv": ("Property tax once the repairs are done: {x} a year, on the value after repairs.",
+                  "Засвар дууссаны дараах үл хөдлөх эд хөрөнгийн албан татвар: жилд {x}, "
                   "засварын дараах үнэ цэнээр."),
     "k_sale_only": ('Cash flow is negative every year for all {n} years: the rent does not cover the costs. So all the profit comes from selling the property. If prices rise less than assumed, the profit shrinks or turns into a loss.',
         '{n} жилийн турш жил бүр мөнгөн гүйлгээ сөрөг байна: түрээсийн орлого зардлаа нөхөхгүй. Иймд ашиг бүхэлдээ байраа зарахаас бүрдэнэ. Байрны үнэ тооцоолсноос бага өсвөл ашиг багасна, эсвэл алдагдал гарна.'),
@@ -616,12 +616,14 @@ TEXT = {
     "ret_total": ("Total", "Нийт"),
     "ret_by_year_note": ("Year 0 is the cash you put in. The last year's cash flow includes the money "
                          "from the sale (for BRRR, year 1 also includes the cash back at the refinance). "
-                         "Equity = property value - loan balance. For BRRR, year 1 includes the empty repair "
-                         "months, so its rent-left ratio is low.",
+                         "Equity = property value - loan balance. For BRRR, year 1 includes the repair months "
+                         "(no rent) and the short-term loan, so its rent-left ratio is lower than "
+                         "later years.",
                          "0 дэх жил нь таны оруулсан мөнгө. Сүүлийн жилийн мөнгөн гүйлгээнд байр зарж "
                          "авах мөнгө орсон (АЗТД-д 1 дэх жилд дахин санхүүжилтээр буцааж авсан мөнгө мөн "
                          "орсон). Өөрийн хөрөнгө = байрны үнэ цэнэ - зээлийн үлдэгдэл. АЗТД-д 1 дэх жилд "
-                         "засварын хугацааны түрээсгүй саруудыг оруулсан тул харьцаа бага гарна."),
+                         "засварын хугацааны түрээсгүй сарууд болон богино хугацааны зээл орсон тул "
+                         "харьцаа дараагийн жилүүдээс бага гарна."),
     "ret_exit": ("The sale", "Байр зарах"),
     "ret_grow_from": ("Value it grows from", "Өсөлтийн суурь үнэ цэнэ"),
     "ret_appr": ("Value growth per year", "Жилийн үнийн өсөлт"),
