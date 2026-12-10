@@ -343,38 +343,43 @@ with st.container(border=True):
                                       help=T("h_years"), key=K("years"))
         target = num(c[7], "goal", step=0.5,
                                    help=T("h_goal"), key=K("goal"))
-        d = st.columns([1, 1, 1, 1, 1, 1, 2])
+        d = st.columns([1, 1, 1, 1, 1, 1, 1, 2])
         hm_ltv = num(d[0], "hm_ltv", step=1.0,
                                    help=T("h_hm_ltv"), key=K("hm_ltv"))
         hm_rate = num(d[1], "hm_rate", step=0.25,
                                     help=T("h_hm_rate"), key=K("hm_rate"))
-        refi_month = num(d[2], "refi_month", min_value=1, step=1,
+        # Repair months (Dec 10, 2026): rent starts when repairs finish, which
+        # can be before the refinance (e.g. repairs 4 months, refinance at 12).
+        repair_months = num(d[2], "repair_months", min_value=0, step=1,
+                            help=T("h_repair_months"), key=K("repair_months"))
+        refi_month = num(d[3], "refi_month", min_value=1, step=1,
                                        help=T("h_refi_month"), key=K("refi_month"))
-        refi_ltv = num(d[3], "refi_ltv", step=1.0,
+        refi_ltv = num(d[4], "refi_ltv", step=1.0,
                                      help=T("h_refi_ltv"), key=K("refi_ltv"))
-        post_rate = num(d[4], "post_rate", step=0.125,
+        post_rate = num(d[5], "post_rate", step=0.125,
                                       help=T("h_post_rate"), key=K("post_rate"))
         REFI = ["Cash-Out", "Rate/Term"]
-        refi_type = d[5].selectbox(T("refi_type"), REFI,
+        refi_type = d[6].selectbox(T("refi_type"), REFI,
                                    index=REFI.index(st.session_state.get("refi_val", "Cash-Out")),
                                    format_func=lambda r: T("rt_" + r),
                                    help=T("h_refi_type"), key=f"refi_{lang}")
         st.session_state["refi_val"] = refi_type
         if state == "California":
-            major_rehab = d[6].checkbox(T("major_rehab"), help=T("h_major_rehab"),
+            major_rehab = d[7].checkbox(T("major_rehab"), help=T("h_major_rehab"),
                                         key=f"{K('major')}_{lang}",
                                         value=st.session_state.get("major_val", False))
             st.session_state["major_val"] = major_rehab
         else:
             major_rehab = False
-            d[6].caption(T("il_reassess"))
+            d[7].caption(T("il_reassess"))
         deal = None if missing() else dict(model="BRRR", state=state, property_type=property_type,
                     scenario=scenario, price=price, rehab=rehab,
                     base_rent=rent, exit_year=exit_year,
                     target_irr=target / 100, arv=arv, hm_ltv=hm_ltv / 100,
                     hm_rate=hm_rate / 100, refi_ltv=refi_ltv / 100,
                     refi_month=refi_month, post_refi_rate=post_rate / 100,
-                    refi_type=refi_type, major_rehab=major_rehab)
+                    refi_type=refi_type, major_rehab=major_rehab,
+                    repair_months=repair_months)
     else:
         price = num(c[2], "price", step=5000,
                                   help=T("h_price_before"), key=K("price"))
@@ -581,11 +586,20 @@ def brrr_cost_table():
             (f"{T('b_closing')} ({r['closing_pct']:.2%})", money(r["closing_costs"])),
             (T("b_repairs"), money(r["rehab"])),
             (f"**{T('cf_cash_in')}**", f"**{money(r['cash_invested'])}**"),
-            (f"**{T('bk_rehab', m=m)}**", ""),
+            (f"**{T('bk_rehab', m=r['repair_months'])}**", ""),
             (T("bk_hm_int"), money(r["rehab_interest"])),
             (T("bk_carry"), money(r["rehab_carry"])),
             (f"**{T('bk_rehab_total')}**",
-             f"**{money(r['rehab_interest'] + r['rehab_carry'])}**"),
+             f"**{money(r['rehab_interest'] + r['rehab_carry'])}**")]
+    if r["repair_months"] < m:
+        # rented after repairs, still on the short-term loan (Dec 10, 2026)
+        net = r["wait_rent"] - r["wait_interest"]
+        rows += [(f"**{T('bk_wait', a=r['repair_months'] + 1, b=m)}**", ""),
+                 (T("bk_wait_rent"), money(r["wait_rent"])),
+                 (T("bk_hm_int"), "−\u2060" + money(r["wait_interest"])),
+                 (f"**{T('bk_wait_total')}**",
+                  f"**{money(net) if net >= 0 else '−' + chr(0x2060) + money(-net)}**")]
+    rows += [
             (f"**{T('bk_refi', m=m, o=mn_ord(m))}**", ""),
             (T("l_new_loan"), money(r["refi_loan"])),
             (T("bk_payoff"), "−\u2060" + money(r["hm_loan"])),
@@ -744,8 +758,8 @@ if model == "BRRR":
                 e=wait["earliest"], oe=mn_ord(wait["earliest"]))
         if wait["rule"] == "lien12":
             # Cost of waiting: more months of interest-only payments on the short-term loan.
-            # (The engine treats months before the refinance as repair months with no rent,
-            # so a re-run at month 12 would understate the deal; this line is exact.)
+            # (Rent while waiting depends on the repair months box, so this line counts
+            # only the interest; the yearly return already includes that rent.)
             n = wait["earliest"] - refi_month
             per_month = result["hm_loan"] * hm_rate / 100 / 12
             msg += "\n\n" + T("sw_if_wait", e=wait["earliest"], oe=mn_ord(wait["earliest"]), n=n,
@@ -1011,7 +1025,12 @@ with cf:
         )
         st.dataframe(table.style.format(money), width="stretch",
                      column_config={"_index": st.column_config.Column(width="large")})
-        st.caption(T("cf_cap_brrr", m=refi_month, o=mn_ord(refi_month)))
+        rm = result["repair_months"]
+        if rm < refi_month:
+            st.caption(T("cf_cap_brrr_wait", r=rm, or_=mn_ord(rm), r1=rm + 1,
+                         or1=mn_ord(rm + 1), m=refi_month, o=mn_ord(refi_month)))
+        else:
+            st.caption(T("cf_cap_brrr", m=refi_month, o=mn_ord(refi_month)))
     else:
         rows = result["cash_flow_table"]
         keys = ["gross_rent", "effective_income", "operating_expenses", "noi", "debt_service",

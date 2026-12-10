@@ -224,7 +224,8 @@ def build_brrr_monthly_stream(purchase_price, rehab, hm_ltv, hm_rate, refi_ltv, 
                               cash_invested_amt, base_rent, vacancy_rate, tax_rate,
                               annual_insurance, hoa, base_maint, mgmt_rate, capex_rate,
                               rent_growth, tax_growth, inflation,return_rows=False,
-                              rent_during_rehab=False, tax_rate_after_refi=None):
+                              rent_during_rehab=False, tax_rate_after_refi=None,
+                              repair_months=None):
     """
     Monthly Month 0..exit stream (v2 'BRRR Amortization' col H):
     month 0 = -cash invested; each month = (NOI_year - CapEx)/12 - payment,
@@ -235,7 +236,14 @@ def build_brrr_monthly_stream(purchase_price, rehab, hm_ltv, hm_rate, refi_ltv, 
     insurance and HOA, plus the short-term loan interest. Rent starts the
     month after the refinance. rent_during_rehab=True keeps the v2 method
     (rent from month 1) for the v2 parity checks.
+
+    repair_months (Dec 10, 2026): the repairs can finish before the
+    refinance. Months 1..repair_months are empty; from the next month the
+    property is rented while you still pay the short-term loan interest.
+    None means repairs last until the refinance (the Nov 2026 method).
     """
+    if repair_months is None:
+        repair_months = refi_month
     hm_loan = hard_money_loan(purchase_price, hm_ltv)
     rl = refi_loan(arv, refi_ltv)
     pulled = cash_pulled_out(arv, refi_ltv, purchase_price, hm_ltv)
@@ -245,7 +253,7 @@ def build_brrr_monthly_stream(purchase_price, rehab, hm_ltv, hm_rate, refi_ltv, 
     years = project(exit_year, base_rent, vacancy_rate, purchase_price, tax_rate,
                     annual_insurance, hoa, base_maint, mgmt_rate,
                     rent_growth, tax_growth, inflation)
-    # after the refinance, tax may be on the value after repairs (Dec 1, 2026)
+    # once repairs are done, tax may be on the value after repairs (Dec 1, 2026)
     years_after = years if tax_rate_after_refi in (None, tax_rate) else project(
         exit_year, base_rent, vacancy_rate, purchase_price, tax_rate_after_refi,
         annual_insurance, hoa, base_maint, mgmt_rate, rent_growth, tax_growth, inflation)
@@ -265,7 +273,7 @@ def build_brrr_monthly_stream(purchase_price, rehab, hm_ltv, hm_rate, refi_ltv, 
     for row in sched:
         m = row["month"]
         year = (m - 1) // 12 + 1
-        if m <= refi_month and not rent_during_rehab:
+        if m <= repair_months and not rent_during_rehab:
             noi_m, capex_m = -carry_by_year[year], 0.0      # empty during repairs
         else:
             noi_m, capex_m = noi_by_year[year] / 12, capex_by_year[year] / 12

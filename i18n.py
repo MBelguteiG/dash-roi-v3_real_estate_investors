@@ -62,6 +62,7 @@ TEXT = {
     "hm_ltv": ("Short-term loan %", "Богино хугацааны зээл %"),
     "hm_rate": ("Short-term rate %", "Богино хугацааны зээлийн хүү %"),
     "refi_month": ("Months to refinance", "Дахин санхүүжүүлэх сар"),
+    "repair_months": ("Repair months", "Засварын хугацаа, сар"),
     "refi_ltv": ("New loan % of value", "Зээл, байрны үнэлгээний харьцаа %"),
     "post_rate": ("New loan rate %", "Шинэ зээлийн хүү %"),
     "refi_type": ("Refinance type", "Дахин санхүүжилтийн төрөл"),
@@ -132,6 +133,23 @@ TEXT = {
                      "сараас эхлэн (Fannie Mae Selling Guide B2-1.3-03).\n"
                      "- Зөвхөн зээлийн нөхцөл солих: хүлээх хугацаа байхгүй.\n"
                      "- DSCR зээл: зээлдүүлэгч бүрийн журам өөр. Зээлдүүлэгчээсээ лавлана уу."),
+    "h_repair_months": ("**What it is:** How many months the repairs take, counted from the "
+                        "purchase. The property is empty then: no rent, but you pay property tax, "
+                        "insurance, HOA and the short-term loan interest.\n\n"
+                        "**After the repairs:** a tenant moves in and rent starts, even if the "
+                        "refinance is later. You keep paying the short-term loan interest until "
+                        "the refinance.\n\n"
+                        "- It can't be more than months to refinance.\n"
+                        "- If it equals months to refinance, rent starts after the refinance.",
+                        "**Энэ юу вэ:** Байраа худалдаж авснаас хойш засвар хэдэн сар үргэлжлэх "
+                        "вэ. Энэ хугацаанд байр хоосон байна: түрээсийн орлого байхгүй ч үл "
+                        "хөдлөх хөрөнгийн албан татвар, даатгал, СӨХ төлбөр, богино хугацааны "
+                        "зээлийн хүүг төлнө.\n\n"
+                        "**Засварын дараа:** түрээслэгч орж, түрээсийн орлого эхэлнэ. Дахин "
+                        "санхүүжилт хүртэл богино хугацааны зээлийн хүүг үргэлжлүүлэн төлнө.\n\n"
+                        "- Дахин санхүүжүүлэх сараас их байж болохгүй.\n"
+                        "- Дахин санхүүжүүлэх сартай тэнцүү бол түрээсийн орлого дахин "
+                        "санхүүжилтийн дараа эхэлнэ."),
     "h_refi_ltv": ("The new 30-year loan as a % of the value after repairs. Usually 70–75% "
                    "for a cash-out refinance. Ask your lender.",
                    "Шинэ 30 жилийн зээлийн дүнг засварын дараах үнэлгээнд харьцуулсан хувь (ЗҮХ). "
@@ -219,6 +237,11 @@ TEXT = {
     "bk_carry": ("Property tax, insurance, HOA (no rent yet)",
                  "Үл хөдлөх хөрөнгийн албан татвар, даатгал, СӨХ төлбөр (түрээсгүй үе)"),
     "bk_rehab_total": ("Paid while repairing", "Засварын үед төлсөн"),
+    "bk_wait": ("Rented, before the refinance (months {a} to {b})",
+                "Түрээслүүлж, дахин санхүүжилт хүлээх үе ({a}–{b} сар)"),
+    "bk_wait_rent": ("Rent left after expenses and repair savings",
+                     "Зардал, засварын нөөцийн дараах түрээсийн орлого"),
+    "bk_wait_total": ("Net while waiting", "Хүлээх үеийн цэвэр дүн"),
     "bk_refi": ("At the refinance (month {m})", "Дахин санхүүжилтийн үед ({m} {o} сар)"),
     "bk_payoff": ("Pay off the short-term loan", "Богино хугацааны зээлийг төлөх"),
     "bk_refi_cost": ("Refinance closing costs ({x}, includes lender fees)",
@@ -1037,6 +1060,19 @@ TEXT = {
     "cf_principal": ("Loan paid down (yours at sale)", "Төлөгдсөн үндсэн зээл (зарахад таных)"),
     "cf_cash_out_at_refi": ("Cash back at refinance", "Дахин санхүүжилтээр гаргаж авсан бэлэн мөнгө"),
     "cf_sale_proceeds": ("Cash from sale", "Борлуулалтаас орох мөнгө"),
+    "cf_cap_brrr_wait": ("Months 1 to {r}: the property is empty for repairs, so there is no rent. "
+                         "You pay interest on the short-term loan plus property tax, insurance and "
+                         "HOA. From month {r1}, rent starts and you keep paying the short-term loan "
+                         "interest until the refinance in month {m}. Then the new 30-year loan's "
+                         "payments start. Cash flow is rent left after expenses, minus loan "
+                         "payments and money saved for big repairs.",
+                         "1-{r} {or_} сар: засварын хугацаанд түрээслэгчгүй тул түрээсийн орлого "
+                         "байхгүй. Богино хугацааны зээлийн хүү, үл хөдлөх эд хөрөнгийн албан "
+                         "татвар, даатгал, СӨХ төлбөрийг төлнө. {r1} {or1} сараас түрээс орж "
+                         "эхэлнэ. {m} {o} сард дахин санхүүжилт хийх хүртэл богино хугацааны "
+                         "зээлийн хүүг төлсөөр байна, дараа нь шинэ 30 жилийн зээлийн төлбөр "
+                         "эхэлнэ. Мөнгөн гүйлгээ = зардлын дараах түрээсийн орлого - зээлийн "
+                         "төлбөр - засварт зориулсан нөөцийн зардал."),
     "cf_cap_brrr": ("Months 1 to {m}: the property is empty for repairs, so there is no rent. You "
                     "pay interest on the short-term loan plus property tax, insurance and HOA. After "
                     "the refinance, rent starts and the new 30-year loan's payments start. Cash flow "

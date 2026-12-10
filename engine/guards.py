@@ -24,6 +24,7 @@ LABELS = {
     "refi_ltv": "New loan % of value",
     "post_refi_rate": "New loan rate %",
     "refi_month": "Months to refinance",
+    "repair_months": "Repair months",
     "points_pct": "Lender fee %",
     "hold_months": "Months to fix and sell",
     "monthly_utilities": "Utilities / mo",
@@ -83,6 +84,11 @@ def validate_inputs(model, inputs):
         if inputs["refi_month"] >= inputs["exit_year"] * 12:
             raise ValueError(f"Months to refinance ({inputs['refi_month']}) must be "
                              f"before you sell (month {inputs['exit_year'] * 12}).")
+        if inputs.get("repair_months") is not None:
+            _whole_at_least(inputs, "repair_months", 0)
+            if inputs["repair_months"] > inputs["refi_month"]:
+                raise ValueError(f"Repair months ({inputs['repair_months']}) can't be more "
+                                 f"than months to refinance ({inputs['refi_month']}).")
 
     elif model == "Flip":
         _positive(inputs, "arv")

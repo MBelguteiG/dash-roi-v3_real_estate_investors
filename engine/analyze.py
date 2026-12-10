@@ -221,7 +221,8 @@ def analyze_brrr(state, property_type, scenario,
                  arv, hm_ltv, hm_rate, refi_ltv, refi_month, post_refi_rate, refi_type="Cash-Out",hoa_override=None,points=0.0, point_rate_cut=0.0025,
                  dscr_min=DSCR_LENDER_MIN, tax_override=None, insurance_override=None,
                  rent_during_rehab=False, refi_closing=None, tax_growth_override=None,
-                 major_rehab=False, tax_reassess=None, rt_finance_costs=None, cd=None):
+                 major_rehab=False, tax_reassess=None, rt_finance_costs=None, cd=None,
+                 repair_months=None):
     """
     Run the full BRRR analysis for one deal. Uses only the BRRR engine
     (brrr.py) - never retrofits Rental. Monthly stream + annualized IRR
@@ -332,16 +333,23 @@ def analyze_brrr(state, property_type, scenario,
         mgmt_rate=mgmt_rate, capex_rate=capex_rate, rent_growth=rent_growth,
         tax_growth=tax_growth, inflation=inflation,return_rows=True,
         rent_during_rehab=rent_during_rehab, tax_rate_after_refi=tax_rate_after,
+        repair_months=repair_months,
     )
     monthly[refi_month] -= points_cost + refi_cost   # paid at the refinance
     for row in mrows:
         if row["month"] == refi_month:
             row["cash_out_at_refi"] -= points_cost + refi_cost
-    # Months 1..refi_month: cash paid each month while repairing (Nov 24, 2026).
+    # Months 1..repair_months: cash paid each month while repairing (Nov 24, 2026).
     # Short-term loan interest, and (empty property) tax + insurance + HOA.
-    repair_rows = [r for r in mrows if r["month"] <= refi_month]
+    rm = refi_month if repair_months is None else repair_months
+    repair_rows = [r for r in mrows if r["month"] <= rm]
     rehab_interest = sum(r["debt_service"] for r in repair_rows)
     rehab_carry = 0.0 if rent_during_rehab else -sum(r["noi"] for r in repair_rows)
+    # Months repair_months+1..refi_month (Dec 10, 2026): rented, still on the
+    # short-term loan. Rent after costs and the CapEx reserve, minus interest.
+    wait_rows = [r for r in mrows if rm < r["month"] <= refi_month]
+    wait_interest = sum(r["debt_service"] for r in wait_rows)
+    wait_rent = sum(r["noi"] - r["capex_reserve"] for r in wait_rows)
 
     irr_value = brrr_irr(monthly)
     real_monthly = deflate(monthly, inflation, periods_per_year=12)
@@ -425,6 +433,9 @@ def analyze_brrr(state, property_type, scenario,
         "refi_month": refi_month,
         "rehab_interest": rehab_interest,
         "rehab_carry": rehab_carry,
+        "repair_months": rm,
+        "wait_interest": wait_interest,
+        "wait_rent": wait_rent,
         "tax_reassessed": reassessed,
         "tax_after_refi_yr": price * tax_rate_after,
         # equity after the refi = value - new loan = cash left + value created
