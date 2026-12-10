@@ -96,6 +96,18 @@ st.markdown(
     .st-key-refi_warn [data-testid="stAlert"] ul {margin-bottom: 0;}
     .st-key-sch_year table, .st-key-ret_left table,
     .st-key-ret_right table {width: 100%;}
+    /* closing costs: every table fills its column (Dec 10, 2026) */
+    .st-key-cd_wrap table {width: 100%;}
+    .cdt {width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-bottom: 0.75rem;}
+    .cdt td, .cdt th {padding: 6px 12px; border: none; border-bottom: 1px solid #e6e8eb;}
+    .cdt th {font-weight: 600; text-align: right; background: #f4f6f9;}
+    .cdt th:first-child {text-align: left;}
+    .cdt td.n {text-align: right; white-space: nowrap; width: 1%;}
+    .cdt tr.sec td {background: #f4f6f9; font-weight: 600;}
+    .cdt tr.ln td:first-child {padding-left: 28px;}
+    .cds {max-width: 900px;}
+    .cds td.n {width: 18%;}
+    .cdt tr.tot td {font-weight: 700; border-top: 2px solid #31333f; border-bottom: none;}
     </style>""",
     unsafe_allow_html=True,
 )
@@ -1127,7 +1139,7 @@ with ret:
             st.markdown(md_table(["", ""], [
                 [T("ret_grow_from"), money(grow_from)],
                 [T("ret_appr"), pct_txt(result["appreciation"])],
-                [T("ret_years_grow"), f"{yrs:g}"],
+                [T("ret_years_grow"), f"{round(yrs, 2):g}"],
                 [f"**{T('ret_sale_price')}**", f"**{money(sp)}**"],
                 [T("ret_sell_costs"), money(-sc)],
                 [T("ret_payoff"), money(-bal)],
@@ -1215,6 +1227,7 @@ with sch:
             st.markdown("#### " + T("sch_by_month"))
             st.dataframe(df, hide_index=True, width="stretch",
                          height=max(250, 39 * (len(years) + 1)))
+            st.caption(T("sch_scroll", m=len(months)))
     else:
         st.markdown("#### " + T("sch_by_month"))
         st.dataframe(df, hide_index=True, width="stretch",
@@ -1223,42 +1236,92 @@ with sch:
 # ---------------------------------------------------------------------------
 # Closing costs in the Closing Disclosure layout (Dec 1, 2026)
 # ---------------------------------------------------------------------------
-def cd_table(cd, sections):
+def _h(x):
+    """Text for the HTML tables: escape it, and keep $ from turning into math."""
+    import html
+    return html.escape(str(x)).replace("$", "&#36;")
+
+
+def cd_table(cd, sections, total=None):
+    """Closing lines as one styled table: shaded section rows, indented lines,
+    and the total as the last row (Dec 10, 2026)."""
     rows = []
     for sec in sections:
         lines = cd["sections"].get(sec, [])
         if not lines:
             continue
         sub = sum(l["amount"] for l in lines)
-        rows.append(f"| **{T('cd_sec_' + sec)}** | **{money2(sub)}** |")
-        rows += [f"| {cd_label(l)} | {money2(l['amount'])} |" for l in lines]
-    return ("| | |\n|---|---:|\n" + "\n".join(rows)).replace("$", "\\$")
-
+        rows.append(f'<tr class="sec"><td>{_h(T("cd_sec_" + sec))}</td>'
+                    f'<td class="n">{_h(money2(sub))}</td></tr>')
+        rows += [f'<tr class="ln"><td>{_h(cd_label(l))}</td>'
+                 f'<td class="n">{_h(money2(l["amount"]))}</td></tr>' for l in lines]
+    if total:
+        rows.append(f'<tr class="tot"><td>{_h(total[0])}</td>'
+                    f'<td class="n">{_h(money2(total[1]))}</td></tr>')
+    return '<table class="cdt">' + "".join(rows) + "</table>"
 
 def show_buy_cd(cd, title, app_amount):
-    st.markdown("#### " + title)
-    st.markdown(cd_table(cd, "ABCEH"))
-    st.markdown(f"**{T('cd_costs')}: {money2(cd['closing_costs'])}**".replace("$", "\\$"))
-    if cd["cash_items"]:
-        with st.expander(T("cd_cash_items", x=money2(cd["cash_items"])).replace("$", "\\$")):
-            st.markdown(cd_table(cd, "FG"))
+    """Costs (A-H) on the left, money paid ahead (F+G) on the right (Dec 10, 2026)."""
+    if title:
+        st.markdown("#### " + title)
+    left, right = st.columns(2, gap="large")
+    with left:
+        st.markdown(cd_table(cd, "ABCEH", (T("cd_costs"), cd["closing_costs"])),
+                    unsafe_allow_html=True)
+    with right:
+        if cd["cash_items"]:
+            st.markdown(cd_table(cd, "FG", (T("cd_cash_total"), cd["cash_items"])),
+                        unsafe_allow_html=True)
             st.caption(T("cd_cash_items_note"))
             if cd.get("escrow"):
                 st.caption(T("cd_escrow_note"))
-    if cd.get("proration"):
-        key = "cd_prorate_credit" if cd["proration"] < 0 else "cd_prorate_pay"
-        st.caption(T(key, x=money2(abs(cd["proration"])),
-                     a=cd["proration_from"].strftime("%m/%d/%Y"),
-                     b=cd["proration_to"].strftime("%m/%d/%Y")).replace("$", "\\$"))
+        if cd.get("proration"):
+            key = "cd_prorate_credit" if cd["proration"] < 0 else "cd_prorate_pay"
+            st.caption(T(key, x=money2(abs(cd["proration"])),
+                         a=cd["proration_from"].strftime("%m/%d/%Y"),
+                         b=cd["proration_to"].strftime("%m/%d/%Y")).replace("$", "\\$"))
 
 
 def show_sale_cd(cd, title, app_amount):
-    st.markdown("#### " + title)
-    st.markdown(cd_table(cd, "EH"))
-    st.markdown(f"**{T('cd_sale_costs')}: {money2(cd['total'])}**".replace("$", "\\$"))
+    """Government fees on the left, commission and other fees on the right."""
+    if title:
+        st.markdown("#### " + title)
+    left, right = st.columns(2, gap="large")
+    for col, sec in ((left, "E"), (right, "H")):
+        if cd["sections"].get(sec):
+            col.markdown(cd_table(cd, sec), unsafe_allow_html=True)
+    st.markdown(cd_table(cd, "", (T("cd_sale_costs"), cd["total"])), unsafe_allow_html=True)
+
+def show_closings(items):
+    """Summary first, line items on click (Dec 10, 2026). items: (title, cd, kind, note)."""
+    st.markdown("#### " + T("cd_sum_title"))
+    rows, tc, tx = [], 0.0, 0.0
+    for title, cd, kind, _ in items:
+        cost = cd["closing_costs"] if kind == "buy" else cd["total"]
+        cash = cd.get("cash_items", 0.0) if kind == "buy" else 0.0
+        tc, tx = tc + cost, tx + cash
+        rows.append(f'<tr><td>{_h(title)}</td><td class="n">{_h(money2(cost))}</td>'
+                    f'<td class="n">{_h(money2(cash)) if cash else "—"}</td>'
+                    f'<td class="n">{_h(money2(cost + cash))}</td></tr>')
+    rows.append(f'<tr class="tot"><td>{_h(T("cd_sum_total_row"))}</td>'
+                f'<td class="n">{_h(money2(tc))}</td><td class="n">{_h(money2(tx))}</td>'
+                f'<td class="n">{_h(money2(tc + tx))}</td></tr>')
+    head = "".join(f"<th>{_h(T(k))}</th>" for k in
+                   ("cd_sum_closing", "cd_sum_costs", "cd_sum_cash", "cd_sum_total"))
+    st.markdown(f'<table class="cdt cds"><tr>{head}</tr>' + "".join(rows) + "</table>",
+                unsafe_allow_html=True)
+    st.caption(T("cd_sum_note"))
+    for title, cd, kind, note in items:
+        with st.expander(T("cd_lines", t=title)):
+            if kind == "buy":
+                show_buy_cd(cd, None, None)
+            else:
+                show_sale_cd(cd, None, None)
+            if note:
+                st.caption(note)
 
 
-with cdt:
+with cdt, st.container(key="cd_wrap"):
     st.caption(T("cd_intro"))
     st.warning(T("regz_estimate"))
     q = st.columns([1, 1, 1, 1, 1])
@@ -1269,7 +1332,6 @@ with cdt:
     ins_yr = result["insurance_monthly"] * 12
     tax_yr = result["tax_monthly"] * 12
     fees_typed = opt.get("lender_fees")
-    a, b = st.columns(2)
     if model == "Rental":
         loan = result["loan_amount"]
         buy = purchase_cd(state, location, price, loan, rate / 100, opt.get("points", 0),
@@ -1278,12 +1340,8 @@ with cdt:
         last = result["cash_flow_table"][-1]
         sale = sale_cd(state, location, last["sale_price"], commission, last["loan_balance"],
                        exit_year, result["inflation"])
-        with a:
-            show_buy_cd(buy, T("cd_purchase"), result["closing_costs"] + result["points_cost"]
-                        + (fees_typed or 0))
-        with b:
-            show_sale_cd(sale, T("cd_sale", n=exit_year, o=mn_ord(exit_year)),
-                         last["selling_cost"])
+        show_closings([(T("cd_purchase"), buy, "buy", None),
+                       (T("cd_sale", n=exit_year, o=mn_ord(exit_year)), sale, "sale", None)])
     elif model == "BRRR":
         # the seller's tax at the purchase is on today's value, not the value after repairs
         tax_buy = tax_yr * price / arv if result.get("tax_reassessed") else tax_yr
@@ -1300,24 +1358,17 @@ with cdt:
         sale = sale_cd(state, location, result["sale_price"], commission, years=exit_year,
                        inflation=result["inflation"], payoff=
                        result["remaining_balance"])
-        with a:
-            show_buy_cd(buy, T("cd_purchase_st"), result["closing_costs"])
-            st.caption(T("cd_refi_date", d=refi_day.strftime("%m/%d/%Y")))
-            show_buy_cd(refi, T("cd_refi", m=refi_month, o=mn_ord(refi_month)),
-                        result["refi_cost"] + result["points_cost"])
-        with b:
-            show_sale_cd(sale, T("cd_sale", n=exit_year, o=mn_ord(exit_year)),
-                         result["sale_price"] - result["net_sale_proceeds"]
-                         - result["remaining_balance"])
+        show_closings([(T("cd_purchase_st"), buy, "buy", None),
+                       (T("cd_refi", m=refi_month, o=mn_ord(refi_month)), refi, "buy",
+                        T("cd_refi_date", d=refi_day.strftime("%m/%d/%Y"))),
+                       (T("cd_sale", n=exit_year, o=mn_ord(exit_year)), sale, "sale", None)])
     else:
         buy = purchase_cd(state, location, price, result["hm_loan"], hm_rate / 100, points,
                           None, ins_yr, tax_yr, escrow=False, close=close_day, short_term=True)
         sale = sale_cd(state, location, arv, commission, result["hm_loan"], hold / 12,
                        result["inflation"])
-        with a:
-            show_buy_cd(buy, T("cd_purchase_st"), result["closing_costs"] + result["hm_points"])
-        with b:
-            show_sale_cd(sale, T("cd_sale_flip", n=hold, o=mn_ord(hold)), result["selling_cost"])
+        show_closings([(T("cd_purchase_st"), buy, "buy", None),
+                       (T("cd_sale_flip", n=hold, o=mn_ord(hold)), sale, "sale", None)])
     st.caption(T("cd_sources"))
 st.divider()
 st.caption(T("disclaimer") + " " + T("regz_estimate"))

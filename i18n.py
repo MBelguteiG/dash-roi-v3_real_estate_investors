@@ -669,6 +669,8 @@ TEXT = {
                  "Богино хугацааны зээл {x}, хүү {r}, {n} сар зөвхөн хүү төлж, зарсан мөнгөөр хаана."),
     "sch_by_year": ("By year", "Жилээр"),
     "sch_by_month": ("Month by month", "Сар бүрээр"),
+    "sch_scroll": ("Scroll inside the table to see all {m} months.",
+                   "Бүх {m} сарыг харахын тулд хүснэгтийг доош гүйлгэнэ үү."),
     "sch_month": ("Month", "Сар"),
     "sch_loan": ("Loan", "Зээл"),
     "sch_short": ("Short-term", "Богино хугацааны"),
@@ -740,6 +742,21 @@ TEXT = {
     "h_cd_st_points": ("Hard-money lenders usually charge 1%-3% of the loan up front.",
                        "Богино хугацааны зээлдүүлэгчид ихэвчлэн зээлийн 1%-3%-ийг урьдчилан авдаг."),
     "cd_purchase": ("Purchase", "Худалдан авалт"),
+    "cd_sum_title": ("Your closings at a glance", "Хэлцэл хаалтын товч дүн"),
+    "cd_sum_closing": ("Closing", "Хэлцэл хаалт"),
+    "cd_sum_costs": ("Closing costs", "Хэлцлийн зардал"),
+    "cd_sum_cash": ("Prepaids and escrow (not a cost)", "Урьдчилж төлөх ба эскроу (зардал биш)"),
+    "cd_sum_total": ("Paid at closing", "Хэлцэл хаах үед төлөх"),
+    "cd_sum_total_row": ("Total", "Нийт"),
+    "cd_cash_total": ("Also paid at closing, not a cost (F+G)",
+                      "Хэлцэл хаах үед төлөх боловч зардал биш (F+G)"),
+    "cd_sum_note": ("Closing costs are the fees you lose. Prepaids and escrow are your own money paid "
+                    "ahead (insurance, interest, tax), so they are not a cost. Open a closing below "
+                    "to see every line.",
+                    "Хэлцлийн зардал нь буцаж ирэхгүй төлбөр. Урьдчилж төлөх ба эскроу нь таны "
+                    "өөрийн мөнгөөр урьдчилан төлж буй даатгал, хүү, татвар тул зардал биш. Мөр "
+                    "бүрийг харахын тулд доорх хэлцэл хаалтыг нээнэ үү."),
+    "cd_lines": ("Line by line: {t}", "Мөр бүрээр: {t}"),
     "cd_purchase_st": ("Purchase with the short-term loan",
                        "Богино хугацааны зээлээр худалдан авах"),
     "cd_refi": ("Refinance (month {m})", "Дахин санхүүжилт ({m} {o} сар)"),
