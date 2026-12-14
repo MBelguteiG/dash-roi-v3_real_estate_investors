@@ -367,3 +367,45 @@ def sell_costs(state, location, sale_price, commission_pct=5.0, payoff=0.0, year
                inflation=0.0):
     return sale_cd(state, location or default_location(state), sale_price,
                    commission_pct, payoff, years, inflation)["total"]
+
+
+# ----------------------------------------------------------------------------
+# Cash to close (Dec 14, 2026): the money that changes hands at one closing,
+# the way page 3 of a Closing Disclosure adds it up.
+# ----------------------------------------------------------------------------
+def cash_to_close(kind, cd, price=0.0, loan=0.0, payoff=0.0):
+    """
+    Rows [(key, signed amount)] and the total, seen from your side.
+      buy:  price - loan + closing costs + prepaids/escrow +/- tax proration
+            = cash you bring (positive).
+      refi: new loan - payoff - closing costs - prepaids/escrow
+            = cash back to you (positive) or cash you bring (negative).
+      sale: price - seller's closing costs - loan payoff
+            = cash you receive.
+    Repairs, the earnest money split and lender credits are left out:
+    repairs are paid after the closing, earnest money is part of the down
+    payment, and lender credits are a quote.
+    """
+    rows = []
+    if kind == "buy":
+        rows.append(("ctc_down", round(price - loan, 2)))
+        rows.append(("ctc_costs", cd["closing_costs"]))
+        if cd["cash_items"]:
+            rows.append(("ctc_prepaids", cd["cash_items"]))
+        if cd.get("proration"):
+            rows.append(("ctc_prorate_credit" if cd["proration"] < 0 else "ctc_prorate_pay",
+                         cd["proration"]))
+    elif kind == "refi":
+        rows.append(("ctc_new_loan", round(loan, 2)))
+        rows.append(("ctc_payoff", -round(payoff, 2)))
+        rows.append(("ctc_costs", -cd["closing_costs"]))
+        if cd["cash_items"]:
+            rows.append(("ctc_prepaids", -cd["cash_items"]))
+    elif kind == "sale":
+        rows.append(("ctc_sale_price", round(price, 2)))
+        rows.append(("ctc_costs", -cd["total"]))
+        if payoff > 0:
+            rows.append(("ctc_payoff", -round(payoff, 2)))
+    else:
+        raise ValueError(f"unknown closing kind: {kind}")
+    return rows, round(sum(v for _, v in rows), 2)

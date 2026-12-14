@@ -756,6 +756,34 @@ TEXT = {
                     "Хэлцлийн зардал нь буцаж ирэхгүй төлбөр. Урьдчилж төлөх ба эскроу нь таны "
                     "өөрийн мөнгөөр урьдчилан төлж буй даатгал, хүү, татвар тул зардал биш. Мөр "
                     "бүрийг харахын тулд доорх хэлцэл хаалтыг нээнэ үү."),
+    # Cash at each closing (Dec 14, 2026). Mongolian is Claude's wording, for BDash to review.
+    "ctc_heading": ("Cash at each closing", "Хэлцэл бүрийн бэлэн мөнгө"),
+    "ctc_title_buy": ("Cash you bring to this closing", "Энэ хэлцэлд авчрах бэлэн мөнгө"),
+    "ctc_title_refi": ("Cash at this closing", "Энэ хэлцлийн бэлэн мөнгө"),
+    "ctc_title_sale": ("Cash you get from the sale", "Худалдаанаас авах бэлэн мөнгө"),
+    "ctc_down": ("Price minus the loan (down payment)",
+                 "Үнээс зээлийг хассан дүн (урьдчилгаа төлбөр)"),
+    "ctc_costs": ("Closing costs", "Хэлцлийн зардал"),
+    "ctc_prepaids": ("Prepaids and escrow", "Урьдчилж төлөх ба эскроу"),
+    "ctc_prorate_credit": ("Property tax credit from the seller",
+                           "Худалдагчаас тооцож өгөх үл хөдлөх хөрөнгийн татвар"),
+    "ctc_prorate_pay": ("Property tax you repay the seller",
+                        "Худалдагчид буцааж төлөх үл хөдлөх хөрөнгийн татвар"),
+    "ctc_new_loan": ("New loan", "Шинэ зээл"),
+    "ctc_payoff": ("Pay off the loan", "Зээлийн үлдэгдлийг хаах"),
+    "ctc_sale_price": ("Sale price", "Худалдах үнэ"),
+    "ctc_total_buy": ("Cash you bring", "Таны авчрах бэлэн мөнгө"),
+    "ctc_total_bring": ("Cash you bring", "Таны авчрах бэлэн мөнгө"),
+    "ctc_total_back": ("Cash back to you", "Танд буцаж ирэх мөнгө"),
+    "ctc_total_sale": ("Cash you receive", "Таны авах бэлэн мөнгө"),
+    "ctc_note": ("This is the money that changes hands on the closing day. Repairs are paid "
+                 "after the closing, so they are not in these boxes. Your earnest money "
+                 "deposit counts toward the down payment. Lender credits and seller credits "
+                 "you negotiate would lower the cash you bring.",
+                 "Энэ нь хэлцэл хаах өдөр шилжих мөнгө юм. Засварын зардлыг хэлцэл хаасны "
+                 "дараа төлдөг тул энд ороогүй. Таны барьцаа мөнгө (earnest money) "
+                 "урьдчилгаа төлбөрт тооцогдоно. Зээлдүүлэгч эсвэл худалдагчийн хөнгөлөлт "
+                 "(credit) авбал таны авчрах мөнгө багасна."),
     "cd_lines": ("Line by line: {t}", "Мөр бүрээр: {t}"),
     "cd_purchase_st": ("Purchase with the short-term loan",
                        "Богино хугацааны зээлээр худалдан авах"),
