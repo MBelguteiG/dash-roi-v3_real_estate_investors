@@ -1,4 +1,5 @@
 import math
+from datetime import date
 import streamlit as st
 
 from engine.analyze import analyze_deal
@@ -18,6 +19,7 @@ from engine.sensitivity import two_way_irr, tornado_irr, brrr_tornado_irr
 from engine.assumptions import get_assumptions
 
 from i18n import tr, LANG_NAMES, mn_ord
+import share
 
 
 
@@ -267,20 +269,43 @@ def var_name(v):
     en = PLAIN.get(v, v)
     return T("var_" + en, default=en)
 
+# Shared link (Dec 18, 2026): a link with the deal in the page address opens
+# that deal. Read once per visit, before any box is drawn.
+if "_link_read" not in st.session_state:
+    st.session_state["_link_read"] = True
+    got = share.decode(st.query_params, locations_for)
+    m_ = got.get("model", "Rental")
+    for k, name in (("model", "model"), ("scenario", "scenario"), ("lang", "lang"),
+                    ("state_val", "state"), ("ptype_val", "ptype"),
+                    ("refi_val", "refi"), ("major_val", "major")):
+        if name in got:
+            st.session_state[k] = got[name]
+    if "location" in got:
+        st.session_state["cdloc_" + got.get("state", "Illinois")] = got["location"]
+    if "close" in got:
+        st.session_state[f"{m_}_close_day"] = got["close"]
+    for name, v in got["numbers"].items():
+        st.session_state[f"{m_}_{name}"] = v
+
 # Top bar: name, model, scenario, language
+# (defaults sit in session state, so a shared link can set them without a warning)
+st.session_state.setdefault("lang", "en")
+st.session_state.setdefault("model", "Rental")
+st.session_state.setdefault("scenario", "Base")
 left, mid, right, lang_col = st.columns([2, 2, 3, 1.5])
 lang = lang_col.segmented_control(
     "Language", ["en", "mn"], format_func=lambda k: LANG_NAMES[k],
-    default="en", label_visibility="collapsed") or "en"
+    label_visibility="collapsed", key="lang") or "en"
 T = tr(lang)
 left.markdown("### Dash ROI Pro")
 model = mid.segmented_control(
     T("strategy"), ["Rental", "BRRR", "Flip"], format_func=lambda m: T("model_" + m),
-    default="Rental", key="model") or "Rental"
+    key="model") or "Rental"
 scenario = right.segmented_control(
     T("scenario"), ["Conservative", "Base", "Aggressive"], format_func=lambda s: T("sc_" + s),
-    default="Base", key="scenario") or "Base"
-with st.expander(T("quick_start")):
+    key="scenario") or "Base"
+qs_col, share_col = st.columns([5, 1])
+with qs_col.expander(T("quick_start")):
     st.markdown(T("quick_body"))
 
 
@@ -446,12 +471,14 @@ with st.container(border=True):
         opt["insurance_override"] = ins_in
     dscr_min = 1.00   # Flip has no DSCR; kept so shared text calls work
     if model in ("Rental", "BRRR"):
+        st.session_state.setdefault(K("points"), 0.0)
+        st.session_state.setdefault(K("dscr_min"), 1.00)
         buy_pts = h[1].number_input(
             T("points"), min_value=0.0, max_value=4.0,
-            value=0.0, step=0.5, help=T("h_points"), key=K("points"))
+            step=0.5, help=T("h_points"), key=K("points"))
         opt["points"] = buy_pts
         dscr_min = h[4].number_input(
-            T("dscr_min"), min_value=0.50, max_value=2.00, value=1.00, step=0.05,
+            T("dscr_min"), min_value=0.50, max_value=2.00, step=0.05,
             format="%.2f", help=T("h_dscr_min"), key=K("dscr_min"))
         opt["dscr_min"] = dscr_min
         fees_in = h[5].number_input(
@@ -464,8 +491,9 @@ with st.container(border=True):
     # the other inputs (the Closing costs tab shows every line).
     g = st.columns([1, 1, 1, 1, 1, 1, 2])
     opt["location"] = location
+    st.session_state.setdefault(K("commission"), 5.0)
     opt["commission_pct"] = g[0].number_input(
-        T("cd_commission_in"), min_value=0.0, max_value=10.0, value=5.0, step=0.5,
+        T("cd_commission_in"), min_value=0.0, max_value=10.0, step=0.5,
         help=T("h_cd_commission"), key=K("commission"))
     if model in ("Rental", "BRRR"):
         title_in = g[1].number_input(
@@ -474,10 +502,31 @@ with st.container(border=True):
         if title_in is not None:
             opt["title_total"] = title_in
     if model == "BRRR":
+        st.session_state.setdefault(K("st_points"), 2.0)
         opt["st_points"] = g[2].number_input(
-            T("cd_st_points"), min_value=0.0, max_value=5.0, value=2.0, step=0.5,
+            T("cd_st_points"), min_value=0.0, max_value=5.0, step=0.5,
             help=T("h_cd_st_points"), key=K("st_points"))
 
+
+# Keep the deal in the page address, so the address itself is the share link
+# and a page refresh keeps the numbers (Dec 18, 2026).
+_close = st.session_state.get(K("close_day"))
+link_params = share.encode(
+    model, scenario, lang, state, property_type, location=location,
+    refi=st.session_state.get("refi_val"), major=st.session_state.get("major_val"),
+    close=_close if _close and _close != date.today() else None,
+    numbers={n: st.session_state.get(K(n)) for n in share.NUMBERS})
+if dict(st.query_params) != link_params:
+    st.query_params.from_dict(link_params)
+with share_col.popover(T("share_btn"), icon=":material/link:", width="stretch"):
+    st.markdown(T("share_how"))
+    st.code(share.link(st.context.url, link_params), language=None, wrap_lines=True)
+    st.caption(T("share_note"))
+    if st.button(T("share_clear"), key="share_clear"):
+        for k in [k for k in st.session_state if k.startswith(f"{model}_")]:
+            del st.session_state[k]
+        st.query_params.clear()
+        st.rerun()
 
 
 if missing():

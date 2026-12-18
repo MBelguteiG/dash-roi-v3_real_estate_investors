@@ -37,6 +37,20 @@ TEXT = {
         "(Засаад зарах үед: засвар, зээл, эзэмших болон борлуулалтын зардлын дараа ашгийн зорилтдоо хүрэхийн тулд худалдагчид санал болгох хамгийн өндөр үнэ).",
     ),
 
+    # --- share a deal by link (Dec 18, 2026) ---
+    "share_btn": ("Share", "Хуваалцах"),
+    "share_how": ("Copy this link to save the deal or send it to a partner or lender. "
+                  "It opens this page with the same numbers.",
+                  "Энэ холбоосыг хуулж аваад тооцоогоо хадгалах эсвэл хамтрагч, "
+                  "зээлдүүлэгчдээ илгээж болно. Холбоосыг нээхэд яг ижил тоонуудтай "
+                  "энэ хуудас нээгдэнэ."),
+    "share_note": ("Anyone with the link can see these numbers. Your income and monthly "
+                   "debts (Fannie Mae / Freddie Mac view) are never put in the link.",
+                   "Холбоостой хүн бүр эдгээр тоог харах боломжтой. Таны орлого болон "
+                   "сарын өрийн төлбөр (Fannie Mae / Freddie Mac хэсэг) холбоост "
+                   "хэзээ ч орохгүй."),
+    "share_clear": ("Clear all boxes", "Бүх нүдийг цэвэрлэх"),
+
     # --- dropdown options ---
     "st_Illinois": ("Illinois", "Иллинойс"),
     "st_California": ("California", "Калифорни"),

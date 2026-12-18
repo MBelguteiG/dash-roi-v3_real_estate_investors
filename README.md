@@ -30,6 +30,8 @@ cash flow table.
 - **Cash flow table.** Yearly for Rental and BRRR, a cost breakdown for Flip.
 - **BRRR refi options.** Cash-out or rate/term refinance.
 - **HOA override.** Blank uses the assumption-table default; any number replaces it.
+- **Share by link.** The deal's boxes live in the page address, so the address is a
+  link that opens the same deal (income and debts are never put in it).
 
 ![BRRR cash flow table](docs/images/brrr-cashflow.png)
 
@@ -47,6 +49,7 @@ engine/
   assumptions.py  assumption-table lookup
   guards.py       input validation
   crosscheck.py   side-by-side comparison with the v2 workbook
+share.py          deal <-> link parameters for sharing
 tests/            pytest suite
 Assumption.csv    assumptions by state, property type, model and scenario
 ```
